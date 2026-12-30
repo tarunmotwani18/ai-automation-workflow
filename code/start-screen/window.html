@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base target="_blank" />
+    <style>
+      /* fonts are added when the file is built */
+
+      :root {
+        --g: #00472f;
+        --p: #ffabd2;
+        --pl: #ffe3ef;
+        --bg: #fbf7f1;
+        --ink: #16302a;
+        --mut: #55685f;
+        --li: #e6e2d9;
+        --ok: #1c7a55;
+        --no: #a33a6b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 15px/1.42 I,
+          Arial,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+        text-align: left;
+      }
+      a {
+        color: var(--g);
+      }
+      h1,
+      h2,
+      h3,
+      .u {
+        font-family: U, Arial, sans-serif;
+        letter-spacing: -0.04em;
+        word-spacing: 0.08em;
+        line-height: 1.14;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      :focus-visible {
+        outline: 3px solid #e5679f;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header {
+        background: var(--g);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 9px 20px;
+        flex: none;
+      }
+      header img {
+        width: 112px;
+        display: block;
+      }
+      header .home {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #fff;
+        font: 700 14px U;
+        letter-spacing: -0.03em;
+      }
+      header .r {
+        margin-left: auto;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      header .r button {
+        border: 1.5px solid rgba(255, 255, 255, 0.4);
+        border-radius: 9px;
+        padding: 6px 12px;
+        color: #fff;
+      }
+      header .r b {
+        font-weight: 600;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: 150px repeat(5, 1fr);
+        background: #fff;
+        border-bottom: 1px solid var(--li);
+        flex: none;
+      }
+      nav button {
+        padding: 9px 16px 10px;
+        border-right: 1px solid #eeeae2;
+        position: relative;
+        border-bottom: 4px solid transparent;
+      }
+      nav button:last-child {
+        border-right: 0;
+      }
+      nav button b {
+        font: 700 16px U;
+        letter-spacing: -0.04em;
+        display: block;
+      }
+      nav button b i {
+        font-style: normal;
+        color: #7c8e86;
+        margin-right: 7px;
+      }
+      nav button span {
+        color: var(--mut);
+        font-size: 13.5px;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      nav button[aria-current='true'] {
+        background: var(--pl);
+        border-bottom-color: var(--g);
+      }
+      nav button:hover {
+        background: #fdf0f6;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 16px 20px;
+      }
+      .b {
+        background: var(--g);
+        color: #fff;
+        border-radius: 30px;
+        padding: 10px 20px;
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+      }
+      .b:hover {
+        background: #005c3d;
+      }
+      .b2 {
+        border: 2px solid var(--g);
+        color: var(--g);
+        border-radius: 30px;
+        padding: 7px 16px;
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .b2:hover {
+        background: #eaf3ee;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+      .lk {
+        color: var(--g);
+        text-decoration: underline;
+        font-weight: 600;
+      }
+      .now {
+        background: var(--p);
+        border-radius: 18px;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        color: #00352a;
+      }
+      .now small {
+        font-weight: 700;
+      }
+      .now p {
+        margin-top: 4px;
+      }
+      .now .b {
+        margin-left: auto;
+      }
+      .nums {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 14px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--li);
+        border-radius: 16px;
+      }
+      .nums button {
+        padding: 12px 18px;
+        border-right: 1px solid #eeeae2;
+      }
+      .nums button:last-child {
+        border: 0;
+      }
+      .nums strong {
+        font: 700 27px U;
+        letter-spacing: -0.05em;
+        color: var(--g);
+        display: block;
+      }
+      .nums span {
+        color: var(--mut);
+      }
+      h2.s {
+        margin: 16px 0 8px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 18px;
+        border-bottom: 1px solid #eeeae2;
+      }
+      .row:last-child {
+        border: 0;
+      }
+      .row .b2 {
+        margin-left: auto;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 312px 1fr;
+        gap: 16px;
+        height: 100%;
+        min-height: 0;
+      }
+      .list {
+        overflow: auto;
+        min-height: 0;
+      }
+      .list button {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        width: 100%;
+        padding: 9px 14px;
+        border-bottom: 1px solid #eeeae2;
+      }
+      .list button[aria-pressed='true'] {
+        background: var(--pl);
+      }
+      .list button:hover {
+        background: #fdf0f6;
+      }
+      .list .sc {
+        font: 700 16px U;
+        color: var(--g);
+        width: 42px;
+        flex: none;
+      }
+      .list b {
+        display: block;
+        line-height: 1.25;
+      }
+      .list small {
+        color: var(--mut);
+        font-size: 13px;
+        display: block;
+      }
+      .list .st {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .y {
+        color: var(--ok);
+      }
+      .n {
+        color: var(--no);
+      }
+      .pane {
+        padding: 16px 20px;
+        overflow: auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .pane > * {
+        flex: none;
+      }
+      .why {
+        background: #eaf3ee;
+        border-radius: 11px;
+        padding: 8px 14px;
+        margin: 9px 0;
+      }
+      .chips {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 4px 0 12px;
+      }
+      .chips button {
+        border: 1.5px solid #cfd8d3;
+        border-radius: 30px;
+        padding: 4px 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .chips button[aria-pressed='true'] {
+        background: var(--g);
+        color: #fff;
+        border-color: var(--g);
+      }
+      .chips .d::before {
+        content: '✓ ';
+      }
+      .txt {
+        white-space: pre-wrap;
+        line-height: 1.5;
+      }
+      .subj {
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .txt {
+        padding-bottom: 10px;
+      }
+      .act {
+        border-top: 1px solid #eeeae2;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 14px;
+        flex-wrap: wrap;
+        position: sticky;
+        bottom: -16px;
+        background: #fff;
+        padding-bottom: 14px;
+        margin-bottom: -14px;
+      }
+      .act span {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td {
+        padding: 7px 0;
+        border-bottom: 1px solid #eeeae2;
+        vertical-align: top;
+      }
+      td:first-child {
+        color: var(--mut);
+        width: 130px;
+        padding-right: 12px;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 8px;
+        background: #e9efeb;
+        overflow: hidden;
+        margin-top: 5px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--g);
+      }
+      .tag {
+        display: inline-block;
+        background: #fff0c2;
+        color: #5b4300;
+        border-radius: 6px;
+        padding: 1px 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        vertical-align: 1px;
+      }
+      .form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 18px;
+        max-width: 640px;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+      }
+      label input,
+      label select,
+      label textarea,
+      textarea.w {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        border: 1.5px solid #b9c6bf;
+        border-radius: 10px;
+        padding: 9px 12px;
+        background: #fff;
+        font-weight: 400;
+      }
+      .ads {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 10px;
+      }
+      .ad {
+        color: inherit;
+        text-decoration: none;
+        display: block;
+        border: 1px solid var(--li);
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        font-size: 12.5px;
+      }
+      .wr .rm {
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: underline;
+        color: var(--no);
+        padding: 4px 9px;
+      }
+      .busy .rm {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      .ad:hover {
+        border-color: var(--g);
+        box-shadow: 0 0 0 2px var(--g);
+      }
+      .st0:not([href]) {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      .ad img,
+      .ad .ph {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4/5;
+        object-fit: cover;
+        background: var(--g);
+        color: #fff;
+      }
+      .ad .ph {
+        padding: 10px;
+        font: 700 12.5px/1.16 U;
+        letter-spacing: -0.04em;
+        position: relative;
+        overflow: hidden;
+      }
+      .ad .ph img {
+        position: absolute;
+        width: 104%;
+        left: 6%;
+        bottom: -24%;
+        aspect-ratio: auto;
+        background: none;
+        object-fit: contain;
+      }
+      .ad .h1 {
+        background: var(--p);
+        color: var(--g);
+      }
+      .ad .h2 {
+        background: #fff6ec;
+        color: var(--g);
+      }
+      .ad p {
+        padding: 6px 9px 7px;
+        color: var(--mut);
+      }
+      .ad b {
+        color: var(--ink);
+      }
+      #msg {
+        flex: none;
+        padding: 9px 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-weight: 600;
+      }
+      #msg.ok {
+        background: #d8eee2;
+      }
+      #msg.bad {
+        background: #f9d3d3;
+        color: #6b1515;
+      }
+      #msg span {
+        margin-right: auto;
+      }
+      #msg b {
+        font-variant-numeric: tabular-nums;
+      }
+      #msg button {
+        text-decoration: underline;
+        margin-left: 8px;
+      }
+      #run {
+        flex: none;
+        background: #fff0c2;
+        padding: 8px 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      #run i,
+      #msg i {
+        width: 14px;
+        height: 14px;
+        border: 3px solid #c99a1e;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: t 1s linear infinite;
+        flex: none;
+      }
+      #run span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #run button {
+        margin-left: auto;
+      }
+      @keyframes t {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #run i,
+        #msg i {
+          animation: none;
+        }
+      }
+      .load {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        color: var(--mut);
+      }
+      .busy .b,
+      .busy .b2.do {
+        opacity: 0.42;
+        pointer-events: none;
+      }
+      @media (max-width: 900px) {
+        .two {
+          grid-template-columns: 240px 1fr;
+        }
+        nav button {
+          padding: 8px 9px 9px;
+        }
+        nav button b {
+          font-size: 14px;
+        }
+        nav {
+          grid-template-columns: 104px repeat(5, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button class="home" data-go="0" title="Start"><img src="__LOGO__" alt="Bella Bona" /><span>Growth engine</span></button>
+      <div class="r"><button data-go="1" id="where"></button><button id="close">Back to the sheet</button></div>
+    </header>
+    <nav aria-label="Steps"></nav>
+    <div id="msg" role="status" hidden></div>
+    <div id="run" role="status" hidden><i></i><span></span><button class="lk" data-do="stop">Stop</button></div>
+    <main><div class="load">Loading your data. This takes a few seconds.</div></main>
+    <script>
+      const THUMB = __THUMBS__;
+      (function () {
+        let D = null,
+          page = 0,
+          sel = { c: 0, m: 0, l: '', a: 'ads' },
+          seen = {},
+          busy = 0,
+          edit = false,
+          left = '',
+          run = null,
+          poll = 0;
+        const $ = (q) => document.querySelector(q),
+          esc = (s) =>
+            String(s == null ? '' : s).replace(
+              /[&<>"']/g,
+              (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+            ),
+          main = $('main'),
+          ex = (v) => (v ? ' <span class="tag">Example</span>' : ''),
+          src = (u, t) =>
+            /^https?:/.test(u || '')
+              ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + (t || 'See the source') + '</a>'
+              : '',
+          cap = (s) => {
+            s = String(s || '').replace(/^Angle: /, '');
+            return s.charAt(0).toUpperCase() + s.slice(1);
+          },
+          norm = (s) =>
+            String(s)
+              .toLowerCase()
+              .replace(/[^a-z0-9äöüß]/g, '');
+        function call(fn, args, done) {
+          google.script.run
+            .withSuccessHandler(done)
+            .withFailureHandler((e) => {
+              busy = 0;
+              clearInterval(clock);
+              document.body.classList.remove('busy');
+              const t = String((e && e.message) || e);
+              if (/PERMISSION_DENIED|storage|not have (permission|access)/i.test(t)) {
+                note('Google uses the wrong account.', 0);
+                main.innerHTML =
+                  '<h2>You are signed in with more than one Google account</h2><p style="margin:8px 0;max-width:600px">This window can only work with one account. Your data is safe.</p><ol style="margin:0 0 0 20px;max-width:600px"><li>Open a new Chrome profile, or an incognito window.</li><li>Sign in only with the account that owns this sheet.</li><li>Open the sheet there and start this window again.</li></ol>';
+              } else note('This did not work: ' + t, 0);
+            })
+            [fn](...(args || []));
+        }
+        function note(t, ok) {
+          const m = $('#msg');
+          m.hidden = !t;
+          m.className = ok ? 'ok' : 'bad';
+          m.innerHTML =
+            '<span>' +
+            esc(t) +
+            '</span>' +
+            (ok && D && page !== 0 && !busy ? '<button data-go="0">What is next?</button>' : '') +
+            '<button class="x" aria-label="Close message">Close</button>';
+          m.querySelector('.x').onclick = () => {
+            m.hidden = true;
+          };
+        }
+        function load(then) {
+          call('screenData', [], (r) => {
+            D = JSON.parse(r);
+            studio = '';
+            draw();
+            if (then) then();
+            if (D.running && !run) watch(Date.now() - 6e5, 'The engine is working');
+          });
+        }
+        let clock = 0;
+        function act(name, args, wait, then) {
+          if (busy) return;
+          busy = 1;
+          document.body.classList.add('busy');
+          wait = wait || 'Working. Please wait.';
+          note(wait, 1);
+          const t0 = Date.now(),
+            show = () => {
+              if (!busy) return clearInterval(clock);
+              const s = Math.floor((Date.now() - t0) / 1000),
+                m = $('#msg');
+              if (s >= 375) {
+                busy = 0;
+                clearInterval(clock);
+                document.body.classList.remove('busy');
+                load(() =>
+                  note(
+                    'Google stopped this job after 6 minutes. Nothing is lost. Look if the result is there. If not, try again.',
+                    0,
+                  ),
+                );
+                return;
+              }
+              m.hidden = false;
+              m.className = 'ok';
+              m.innerHTML =
+                '<i></i><span>' +
+                esc(wait) +
+                '</span><b role="timer">' +
+                Math.floor(s / 60) +
+                ':' +
+                ('0' + (s % 60)).slice(-2) +
+                '</b>';
+            };
+          clearInterval(clock);
+          show();
+          clock = setInterval(show, 1000);
+          call('screenDo', [name, JSON.stringify(args || {})], (r) => {
+            if (!busy) return;
+            r = JSON.parse(r);
+            busy = 0;
+            clearInterval(clock);
+            document.body.classList.remove('busy');
+            load(() => {
+              note(r.text, r.ok);
+              if (then) then(r);
+            });
+          });
+        }
+        /* progress of a long search */
+        function watch(since, title) {
+          run = { since, title };
+          const bar = $('#run');
+          bar.hidden = false;
+          bar.querySelector('span').textContent =
+            title + '. This can take several minutes. You can close this window, the work continues.';
+          clearTimeout(poll);
+          tick();
+        }
+        function tick() {
+          call('screenLog', [String(run.since)], (r) => {
+            r = JSON.parse(r);
+            const l = r.lines[r.lines.length - 1],
+              bar = $('#run'),
+              end =
+                l &&
+                /^(Finished |ERROR|The AI gave no answer|Google stopped the script several|A key is missing|The engine is already)/.test(
+                  l.text,
+                );
+            if (l)
+              bar.querySelector('span').innerHTML =
+                '<b>Started ' + esc(r.lines[0].time) + '</b> &nbsp; ' + esc(l.time + '  ' + l.text);
+            if (end || (!r.running && !busy && Date.now() - run.since > 25000)) {
+              const first = r.lines[0];
+              run = null;
+              bar.hidden = true;
+              load(() =>
+                note(
+                  l
+                    ? (/^Finished/.test(l.text) ? 'Started ' + first.time + ', finished ' + l.time + '. ' : '') + l.text
+                    : 'The run has ended.',
+                  !l || /^Finished/.test(l.text),
+                ),
+              );
+            } else poll = setTimeout(tick, 4500);
+          });
+        }
+        function search() {
+          const t = Date.now();
+          call('screenDo', ['search', '{}'], (r) => {
+            r = JSON.parse(r);
+            if (!r.ok || /key is missing/.test(r.text)) {
+              run = null;
+              $('#run').hidden = true;
+              note(r.text, 0);
+            }
+          });
+          watch(t, 'Searching companies in ' + D.cityEn);
+        }
+        function nav() {
+          const wait = D.drafts.filter((d) => d.state !== 'approved').length,
+            open = D.leads.filter((l) => l.open).length,
+            S = [
+              ['Choose', D.cityEn + ', ' + D.persona],
+              ['Find', D.checked ? D.companies.length + ' ready, ' + D.fit + ' fit' : 'No companies yet'],
+              ['Contact', D.drafts.length ? (wait ? wait + ' messages to read' : 'All approved') : 'No messages yet'],
+              ['Attract', D.ads.filter((a) => a.use && a.check === 'Passed').length + ' ads ready'],
+              [
+                'Follow up',
+                D.leads.length
+                  ? D.leads.length + (D.leads.length === 1 ? ' lead, ' : ' leads, ') + open + ' open'
+                  : 'No leads yet',
+              ],
+            ];
+          $('nav').innerHTML =
+            '<button data-go="0" aria-current="' +
+            (page === 0) +
+            '"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:7px"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Start</b><span>What to do now</span></button>' +
+            S.map(
+              (s, i) =>
+                '<button data-go="' +
+                (i + 1) +
+                '" aria-current="' +
+                (page === i + 1) +
+                '"><b><i>' +
+                (i + 1) +
+                '</i>' +
+                s[0] +
+                '</b><span>' +
+                esc(s[1]) +
+                '</span></button>',
+            ).join('');
+          $('#where').innerHTML = 'City: <b>' + esc(D.cityEn) + '</b> &nbsp; Talk to: <b>' + esc(D.persona) + '</b>';
+        }
+        let studio = '';
+        function links() {
+          document.querySelectorAll('.st0').forEach((a) => {
+            if (studio) a.href = studio.replace('#', '#' + (a.dataset.ad ? 'ad=' + a.dataset.ad + '&' : ''));
+          });
+        }
+        function draw() {
+          nav();
+          main.scrollTop = 0;
+          main.innerHTML = [home, choose, find, contact, attract, follow][page]();
+          if (page === 4) {
+            if (studio) links();
+            else
+              call('screenStudio', [], (u) => {
+                studio = u;
+                links();
+              });
+          }
+        }
+        function home() {
+          const n = D.next[0],
+            rest = D.next.slice(1, 4),
+            N = [
+              [D.fit, 'companies fit', 2],
+              [D.companies.length, 'are ready to contact', 2],
+              [D.week, D.week === 1 ? 'new lead this week' : 'new leads this week', 5],
+              [D.demos, (D.demos === 1 ? 'demo' : 'demos') + ' requested' + ex(D.demos && D.demosExample), 5],
+            ];
+          return (
+            '<div class="now"><div><small>What to do now</small><h1>' +
+            esc(n.title) +
+            '</h1>' +
+            (n.example ? '<span class="tag">Example</span>' : '') +
+            '<p>' +
+            esc(n.text) +
+            '</p></div>' +
+            (n.button ? '<button class="b" data-next="0">' + esc(n.button) + '</button>' : '') +
+            '</div><div class="card nums">' +
+            N.map((x) => '<button data-go="' + x[2] + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></button>').join(
+              '',
+            ) +
+            '</div>' +
+            (rest.length
+              ? '<h2 class="s">After that</h2><div class="card">' +
+                rest
+                  .map(
+                    (r, i) =>
+                      '<div class="row"><div><b>' +
+                      esc(r.title) +
+                      '</b>' +
+                      ex(r.example) +
+                      '<br>' +
+                      esc(r.text) +
+                      '</div>' +
+                      (r.button ? '<button class="b2" data-next="' + (i + 1) + '">' + esc(r.button) + '</button>' : '') +
+                      '</div>',
+                  )
+                  .join('') +
+                '</div>'
+              : '')
+          );
+        }
+        const PEOPLE = ['Office Manager', 'HR', 'Facility Manager', 'CFO', 'CEO', 'Procurement'],
+          opt = (l, v) =>
+            l
+              .map(
+                (x) =>
+                  '<option' +
+                  (String(x).toLowerCase() === String(v).toLowerCase() ? ' selected' : '') +
+                  '>' +
+                  esc(x) +
+                  '</option>',
+              )
+              .join('');
+        function choose() {
+          if (!left)
+            call('screenLeft', [], (r) => {
+              left = r || 'unknown';
+              const e = $('#left');
+              if (e) e.textContent = left;
+            });
+          return (
+            '<h2>Where do you want to find companies?</h2><p style="margin:4px 0 14px">Change these four things. The whole engine follows: companies, messages, call and ads.</p><div class="form"><label>City<input id="f-city" list="cities" value="' +
+            esc(D.cityEn) +
+            '" maxlength="40"><datalist id="cities">' +
+            D.cities.map((c) => '<option value="' + esc(c[1]) + '">').join('') +
+            '</datalist></label><label>Who do you want to talk to?<select id="f-persona">' +
+            opt(PEOPLE, D.persona) +
+            '</select></label><label>Language of the messages<select id="f-msg">' +
+            opt(['German', 'English'], D.msgLang) +
+            '</select></label><label>Language of the ads<select id="f-ad">' +
+            opt(['English', 'German'], D.adLang) +
+            '</select></label></div><p style="margin-top:14px"><button class="b" data-do="settings">Save</button></p><h2 class="s">Search for more companies in ' +
+            esc(D.cityEn) +
+            '</h2><div class="card"><div class="row"><div>Checks ' +
+            D.quick +
+            ' new companies. This uses about ' +
+            Math.round((D.quick * 7.7) / 5) * 5 +
+            ' free searches. You have <b id="left">' +
+            esc(left || '...') +
+            '</b> left.<br><span style="color:var(--mut)">So far: ' +
+            D.names +
+            ' names found, ' +
+            D.checked +
+            ' checked.</span></div><button class="b2 do" data-do="search"' +
+            (run || D.running ? ' disabled' : '') +
+            '>Start the search</button></div></div><h2 class="s">This window</h2><div class="card"><div class="row"><div>' +
+            (D.auto ? 'It opens automatically when you open the sheet.' : 'You open it from the menu Growth Engine.') +
+            '</div><button class="b2 do" data-do="auto" data-on="' +
+            (D.auto ? '' : '1') +
+            '">' +
+            (D.auto ? 'Do not open automatically' : 'Open it automatically') +
+            '</button></div></div>'
+          );
+        }
+        function find() {
+          const L = D.companies,
+            c = L[Math.min(sel.c, L.length - 1)];
+          if (!c)
+            return (
+              '<h2>No company is ready in ' +
+              esc(D.cityEn) +
+              '</h2><p style="margin:6px 0 14px">' +
+              D.checked +
+              ' checked, ' +
+              D.fit +
+              ' fit. A company is ready when its size is proven, a contact is known and there is a buying signal from the last 12 months.</p><button class="b" data-go="1">Search companies</button>'
+            );
+          return (
+            '<div class="two"><div class="card list">' +
+            L.map(
+              (x, i) =>
+                '<button data-c="' +
+                i +
+                '" aria-pressed="' +
+                (x === c) +
+                '"><span class="sc">' +
+                x.score +
+                '</span><span><b>' +
+                esc(x.name) +
+                '</b><small>' +
+                esc(cap(x.industry)) +
+                '</small></span></button>',
+            ).join('') +
+            '<button data-tab="Companies"><span class="lk">See all ' +
+            D.checked +
+            ' companies in the sheet</span></button></div><div class="card pane"><h2>' +
+            c.rank +
+            '. ' +
+            esc(c.name) +
+            '</h2><p>' +
+            esc(c.address) +
+            src(c.website, 'Website') +
+            '</p><h3 style="margin:12px 0 4px">Why this company?</h3>' +
+            c.signals
+              .map(
+                (s) =>
+                  '<div class="why" style="margin:5px 0">' +
+                  esc(cap(s.text)) +
+                  src(s.link) +
+                  (s.counts ? '' : '<br><small>No points for this signal: it is too old or has no date.</small>') +
+                  '</div>',
+              )
+              .join('') +
+            '<table><tr><td>People here</td><td>' +
+            esc(c.people) +
+            src(c.peopleLink) +
+            '</td></tr><tr><td>Lunch today</td><td>' +
+            esc(c.lunch) +
+            (c.near !== '' ? ', ' + esc(c.near) + ' lunch places nearby' : '') +
+            src(c.lunchLink) +
+            '</td></tr><tr><td>Contact</td><td>' +
+            esc(c.contact) +
+            ', ' +
+            esc(c.role) +
+            src(c.contactLink) +
+            '</td></tr></table><h3 style="margin:14px 0 6px">Score: ' +
+            c.score +
+            ' points</h3><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px">' +
+            c.points
+              .map(
+                (p) =>
+                  '<div><small>' +
+                  p[0] +
+                  '</small><br><b>' +
+                  Math.round(p[1] * 10) / 10 +
+                  '</b> of ' +
+                  p[2] +
+                  '<div class="bar"><i style="width:' +
+                  Math.max(0, Math.min(100, (p[1] / (p[2] || 1)) * 100)) +
+                  '%"></i></div></div>',
+              )
+              .join('') +
+            '</div><div class="act"><button class="b" data-msgs="' +
+            esc(c.name) +
+            '">Read the messages</button><button class="b2 do" data-do="score">Calculate the scores again</button><span>Free, no new search</span></div></div></div>'
+          );
+        }
+        function groups() {
+          const g = [];
+          D.companies.forEach((c) => {
+            const m = D.drafts.filter((d) => norm(d.company) === norm(c.name));
+            g.push({
+              c,
+              m,
+              wait: m.filter((x) => x.state === 'waiting').length,
+              bad: m.filter((x) => x.state === 'edit').length,
+            });
+          });
+          return g;
+        }
+        function contact() {
+          const G = groups();
+          if (!G.length) return find();
+          const g = G[Math.min(sel.c, G.length - 1)];
+          const side =
+            '<div class="card list">' +
+            G.map(
+              (x, i) =>
+                '<button data-c="' +
+                i +
+                '" aria-pressed="' +
+                (x === g) +
+                '"><span class="sc">' +
+                x.c.score +
+                '</span><span><b>' +
+                esc(x.c.name) +
+                '</b></span><span class="st ' +
+                (x.m.length && !x.wait && !x.bad ? 'y' : 'n') +
+                '">' +
+                (!x.m.length ? 'none yet' : x.bad ? x.bad + ' to edit' : x.wait ? x.wait + ' to read' : 'approved') +
+                '</span></button>',
+            ).join('') +
+            '</div>';
+          if (!g.m.length)
+            return (
+              '<div class="two">' +
+              side +
+              '<div class="card pane"><h2>' +
+              esc(g.c.name) +
+              '</h2><p style="margin:8px 0 14px">There are no messages for this company yet.</p><p><button class="b" data-do="write" data-company="' +
+              esc(g.c.name) +
+              '">Write five messages</button></p></div></div>'
+            );
+          const m = g.m[Math.min(sel.m, g.m.length - 1)];
+          if (m.state !== 'approved') seen[m.id] = 1;
+          const open = g.m.filter((x) => x.state === 'waiting'),
+            read = open.filter((x) => seen[x.id]).length,
+            all = open.length && read === open.length;
+          return (
+            '<div class="two">' +
+            side +
+            '<div class="card pane"><h2>' +
+            esc(g.c.name) +
+            '</h2><p>Contact: ' +
+            esc(m.contact) +
+            '</p><div class="why"><b>Why this message?</b> ' +
+            esc(cap(m.why)) +
+            src(m.link) +
+            '</div><div class="chips">' +
+            g.m
+              .map(
+                (x, i) =>
+                  '<button data-m="' +
+                  i +
+                  '" class="' +
+                  (x.state === 'approved' || seen[x.id] ? 'd' : '') +
+                  '" aria-pressed="' +
+                  (x === m) +
+                  '">Day ' +
+                  esc(x.day) +
+                  ' ' +
+                  esc(x.channel) +
+                  '</button>',
+              )
+              .join('') +
+            '</div>' +
+            (edit
+              ? '<label>Subject<input id="e-s" value="' +
+                esc(m.subject) +
+                '"></label><label style="margin-top:8px">Text<textarea id="e-t" rows="9">' +
+                esc(m.text) +
+                '</textarea></label><div class="act"><button class="b" data-do="change" data-id="' +
+                esc(m.id) +
+                '">Save the text</button><button class="b2" data-x="edit0">Cancel</button><span>The check runs again after saving.</span></div>'
+              : (m.state === 'edit' ? '<p class="n"><b>' + esc(m.status) + '</b></p>' : '') +
+                '<p class="subj" style="display:flex;gap:14px">' +
+                esc(!sel.en && m.subject ? m.subject : '') +
+                (m.english && m.english !== m.text
+                  ? '<button class="lk" style="margin-left:auto" data-x="' +
+                    (sel.en ? 'en0' : 'en1') +
+                    '">' +
+                    (sel.en ? 'Show the original' : 'Show it in English') +
+                    '</button>'
+                  : '') +
+                '</p>' +
+                '<div class="txt">' +
+                esc(sel.en ? m.english : m.text) +
+                '</div><div class="act">' +
+                (open.length
+                  ? '<button class="b" data-do="approve"' +
+                    (all ? '' : ' disabled') +
+                    '>Approve ' +
+                    (open.length === 1 ? 'this message' : 'all ' + open.length) +
+                    '</button>' +
+                    (all ? '' : '<span>Open all messages first: ' + read + ' of ' + open.length + ' read</span>')
+                  : g.bad
+                    ? '<span>Correct the marked message first.</span>'
+                    : '<span class="y"><b>All approved.</b> Nothing was sent, because this is a demo.</span>') +
+                (m.state !== 'approved' ? '<button class="b2" data-x="edit1">Change text</button>' : '') +
+                (all || !open.length ? '<button class="b2" data-x="nextc" style="margin-left:auto">Next company</button>' : '') +
+                '</div>') +
+            '</div></div>'
+          );
+        }
+        function attract() {
+          const tab =
+            '<div class="chips"><button data-a="ads" aria-pressed="' +
+            (sel.a === 'ads') +
+            '">All ads</button><button data-a="new" aria-pressed="' +
+            (sel.a === 'new') +
+            '">Write new ads</button><button data-a="res" aria-pressed="' +
+            (sel.a === 'res') +
+            '">Which ads work?</button></div>';
+          if (sel.a === 'new')
+            return (
+              tab +
+              '<h2>Describe the ads in one sentence</h2><p style="margin:4px 0 10px">The AI writes the texts, and the quality check reads them. This can take a few minutes.</p><textarea class="w" id="brief" rows="2" maxlength="300" placeholder="Example: 2 ads for Procurement about clear prices"></textarea><p style="margin:12px 0 18px"><button class="b" data-do="ads">Write the ads</button></p>' +
+              (D.results.some((r) => r.decision === 'Winner')
+                ? '<div class="card"><div class="row"><div><b>Or use your winners</b><br>The AI writes new ads for the ideas that worked best.' +
+                  ex(D.results.some((r) => r.example)) +
+                  '</div><button class="b2 do" data-do="winners">Write new ads for winners</button></div></div>'
+                : '')
+            );
+          if (sel.a === 'res') {
+            const R = D.results;
+            return (
+              tab +
+              (R.length
+                ? '<p style="margin-bottom:10px">' +
+                  ex(R.some((r) => r.example)).trim() +
+                  (R.some((r) => r.example) ? ' These numbers are invented to show the rules. ' : '') +
+                  'Each idea gets a small budget first. The ones with the cheapest clicks go on, then only filled-in forms count.</p><div class="card">' +
+                  R.map(
+                    (r) =>
+                      '<div class="row" style="padding:7px 18px"><b style="width:104px;flex:none" class="' +
+                      (r.decision === 'Winner' || r.decision === 'Go to round 2' ? 'y' : 'n') +
+                      '">' +
+                      esc(r.decision) +
+                      '</b><div style="width:250px;flex:none"><b>' +
+                      esc(r.angle) +
+                      '</b></div><div style="color:var(--mut)">' +
+                      esc(r.reason) +
+                      (r.real ? ' <b class="y">' + r.real + ' real sign-up' + (r.real > 1 ? 's' : '') + '</b>' : '') +
+                      '</div></div>',
+                  ).join('') +
+                  '</div>'
+                : '<p>There are no results yet. Enter the numbers from Meta and LinkedIn in the tab "Ad results".</p>') +
+              '<p style="margin-top:12px"><button class="b2 do" data-do="decide">Apply the rules again</button> &nbsp; <button class="lk" data-tab="Ad results">Open the numbers in the sheet</button></p>'
+            );
+          }
+          return (
+            tab.replace(
+              '</div>',
+              '<a class="b st0" style="margin-left:auto;padding:7px 18px" target="_blank" rel="noopener">Open the Ad Studio</a></div>',
+            ) +
+            '<p style="margin:-4px 0 10px;color:var(--mut)">Click an ad to see it large, change it or save it as a file.</p>' +
+            '<div class="ads">' +
+            D.ads
+              .slice()
+              .reverse()
+              .sort(
+                (a, b) =>
+                  (THUMB[a.id] && /^First/.test(a.made) ? 1 : 0) - (THUMB[b.id] && /^First/.test(b.made) ? 1 : 0) ||
+                  a.id.localeCompare(b.id, 'en', { numeric: true }) * (/^First/.test(a.made) ? 1 : -1),
+              )
+              .map(
+                (a) =>
+                  '<div class="wr"><a class="ad st0" data-ad="' +
+                  esc(a.id) +
+                  '" target="_blank" rel="noopener" title="' +
+                  esc(a.hook) +
+                  '">' +
+                  (THUMB[a.id] && /^First/.test(a.made)
+                    ? '<img alt="' + esc(a.hook) + '" src="' + THUMB[a.id] + '">'
+                    : '<div class="ph h' +
+                      (+a.id.replace(/\D/g, '') % 3) +
+                      '">' +
+                      esc(a.hook) +
+                      '<img alt="" src="__BOWL__"></div>') +
+                  '<p><b>' +
+                  esc(a.id) +
+                  '</b> ' +
+                  esc(a.persona) +
+                  '<br>' +
+                  esc(a.format) +
+                  (/^First/.test(a.made) ? '' : ' <span class="tag">New</span>') +
+                  (a.check === 'Passed' ? '' : '<br><b class="n">Rejected</b>') +
+                  '</p></a>' +
+                  (/^First/.test(a.made) ? '' : '<button class="rm do" data-rm="' + esc(a.id) + '">Remove</button>') +
+                  '</div>',
+              )
+              .join('') +
+            '</div>'
+          );
+        }
+        function follow() {
+          const L = D.leads;
+          if (!L.length)
+            return '<h2>No leads yet</h2><p style="margin:6px 0 14px">When somebody fills in the form on the web page, the lead appears here.</p><a class="b" href="https://tarunmotwani18.github.io/lunch-proposal/?lang=en" target="_blank" rel="noopener">Open the web page</a>';
+          const l = L.filter((x) => x.id === sel.l)[0] || L[0];
+          return (
+            '<div class="two"><div class="card list">' +
+            L.map(
+              (x) =>
+                '<button data-l="' +
+                esc(x.id) +
+                '" aria-pressed="' +
+                (x === l) +
+                '"><span><b>' +
+                esc(x.company) +
+                ex(x.example) +
+                '</b><small>' +
+                esc(x.time) +
+                (x.ad ? ', ad ' + esc(x.ad) : '') +
+                '</small></span><span class="st ' +
+                (x.open ? 'n' : 'y') +
+                '">' +
+                (x.open ? 'open' : 'done') +
+                '</span></button>',
+            ).join('') +
+            '<button data-x="report"><span class="lk">Show the report</span></button></div><div class="card pane">' +
+            (sel.rep
+              ? rep()
+              : '<h2>' +
+                esc(l.company) +
+                ex(l.example) +
+                '</h2><p>' +
+                esc(l.name) +
+                ', ' +
+                esc(l.role) +
+                '</p><div class="why"><b>Next step:</b> ' +
+                esc(l.call ? l.call.next : l.task || 'No task') +
+                (l.due && l.open ? ' &nbsp; <b>Due ' + esc(l.due) + '</b>' : '') +
+                '</div><table><tr><td>Came from</td><td>' +
+                (l.ad ? 'Ad ' + esc(l.ad) + (l.adName ? ': "' + esc(l.adName) + '"' : '') : 'No ad, direct visit') +
+                '</td></tr><tr><td>Office</td><td>' +
+                esc(l.people) +
+                ' people, ' +
+                esc(l.days) +
+                ' office days a week. Lunch today: ' +
+                esc(l.lunch) +
+                '</td></tr><tr><td>Would order</td><td>about ' +
+                esc(l.meals) +
+                ' meals a month. The company pays about €' +
+                esc(l.cost) +
+                '</td></tr><tr><td>Agreed to</td><td>' +
+                (l.mailOk ? 'emails' : 'no emails') +
+                ', ' +
+                (l.callOk ? 'an AI call' : 'no AI call') +
+                '</td></tr>' +
+                (l.call
+                  ? '<tr><td>AI call</td><td><b>' +
+                    esc(l.call.status) +
+                    '</b>. ' +
+                    esc(l.call.summary) +
+                    '<br>Objections: ' +
+                    esc(l.call.objections) +
+                    '. Said that it is an AI: ' +
+                    esc(l.call.ai) +
+                    '</td></tr>'
+                  : '') +
+                (l.draft
+                  ? '<tr><td>Email after the call</td><td>' +
+                    (sel.mail
+                      ? '<p class="subj">' + esc(l.draft.subject) + '</p><div class="txt">' + esc(l.draft.text) + '</div>'
+                      : '<button class="lk" data-x="mail">Read the email</button>') +
+                    (l.draft.state === 'approved' ? ' <b class="y">Approved</b>' : '') +
+                    '</td></tr>'
+                  : '') +
+                '</table><div class="act">' +
+                (l.draft && l.draft.state === 'waiting'
+                  ? '<button class="b" data-do="approve1" data-id="' +
+                    esc(l.draft.id) +
+                    '"' +
+                    (sel.mail ? '' : ' disabled') +
+                    '>Approve the email</button>' +
+                    (sel.mail ? '' : '<span>Read it first</span>')
+                  : '') +
+                '<button class="b2 do" data-do="done" data-id="' +
+                esc(l.id) +
+                '" data-open="' +
+                (l.open ? '' : '1') +
+                '">' +
+                (l.open ? 'Mark as done' : 'Open again') +
+                '</button>' +
+                (l.callOk && !l.call ? '<button class="b2 do" data-do="call">Load the result of the call</button>' : '') +
+                '</div>') +
+            '</div></div>'
+          );
+        }
+        function rep() {
+          if (!sel.rows) {
+            call('screenReport', [], (r) => {
+              sel.rows = JSON.parse(r);
+              draw();
+            });
+            return '<div class="load">Writing the report.</div>';
+          }
+          return (
+            '<h2>Report</h2><table style="margin-top:8px"><tr><td style="width:auto"></td><td><b>Last 7 days</b></td><td><b>In total</b></td></tr>' +
+            sel.rows
+              .map((r) =>
+                r[1] === '' && r[2] === ''
+                  ? '<tr><td colspan="3" style="color:var(--ink)">' +
+                    (/^[A-Z ]{5,}$/.test(r[0]) ? '<b>' + esc(r[0].charAt(0) + r[0].slice(1).toLowerCase()) + '</b>' : esc(r[0])) +
+                    '</td></tr>'
+                  : '<tr><td style="width:auto;color:var(--ink)">' +
+                    esc(r[0]) +
+                    '</td><td>' +
+                    esc(r[1]) +
+                    '</td><td>' +
+                    esc(r[2]) +
+                    '</td></tr>',
+              )
+              .join('') +
+            '</table><div class="act"><button class="b2 do" data-do="report">Save the report in the sheet</button></div>'
+          );
+        }
+        function go(p) {
+          page = p;
+          if (p === 0) $('#msg').hidden = true;
+          edit = false;
+          sel.m = 0;
+          sel.rep = 0;
+          sel.mail = 0;
+          draw();
+        }
+        document.addEventListener('click', (e) => {
+          const t = e.target.closest('button');
+          if (!t || (!D && t.id !== 'close')) return;
+          const d = t.dataset;
+          if (t.id === 'close') return google.script.host.close();
+          if (d.go !== undefined) return go(+d.go);
+          if (d.next !== undefined) {
+            const n = D.next[+d.next];
+            if (n.button === 'Write messages')
+              return act('write', {}, 'Writing the messages. This can take a minute.', () => go(3));
+            page = n.step;
+            edit = false;
+            sel.m = 0;
+            sel.rep = 0;
+            sel.mail = n.button === 'Read email' ? 1 : 0;
+            if (n.id) sel.l = n.id;
+            if (n.step === 4) sel.a = 'res';
+            if (n.step === 3) {
+              const i = groups().findIndex((g) => g.wait || g.bad || !g.m.length);
+              sel.c = i < 0 ? 0 : i;
+            }
+            return draw();
+          }
+          if (d.c !== undefined) {
+            sel.c = +d.c;
+            sel.m = 0;
+            edit = false;
+            sel.en = 0;
+            return draw();
+          }
+          if (d.m !== undefined) {
+            sel.m = +d.m;
+            edit = false;
+            return draw();
+          }
+          if (d.a) {
+            sel.a = d.a;
+            return draw();
+          }
+          if (d.l) {
+            sel.l = d.l;
+            sel.rep = 0;
+            sel.mail = 0;
+            return draw();
+          }
+          if (d.msgs) {
+            sel.c = D.companies.findIndex((c) => c.name === d.msgs);
+            return go(3);
+          }
+          if (d.tab) return call('screenGo', [d.tab], () => google.script.host.close());
+          if (d.x) {
+            if (d.x === 'edit1') edit = true;
+            if (d.x === 'edit0') edit = false;
+            if (d.x === 'en0') sel.en = 0;
+            if (d.x === 'en1') sel.en = 1;
+            if (d.x === 'mail') sel.mail = 1;
+            if (d.x === 'report') {
+              sel.rep = 1;
+              sel.rows = null;
+            }
+            if (d.x === 'nextc') {
+              const G = groups();
+              let i = G.findIndex((g, k) => k > sel.c && (g.wait || g.bad));
+              if (i < 0) i = G.findIndex((g) => g.wait || g.bad);
+              sel.c = i < 0 ? (sel.c + 1) % G.length : i;
+              sel.m = 0;
+              sel.en = 0;
+            }
+            return draw();
+          }
+          if (d.do === 'settings')
+            return act(
+              'settings',
+              { city: $('#f-city').value, persona: $('#f-persona').value, msgLang: $('#f-msg').value, adLang: $('#f-ad').value },
+              'Saving. If the city has a list already, the scores are calculated again.',
+              () => {
+                sel.c = 0;
+                seen = {};
+              },
+            );
+          if (d.do === 'search') {
+            t.disabled = true;
+            return search();
+          }
+          if (d.do === 'stop') return call('screenDo', ['stop', '{}'], (r) => note(JSON.parse(r).text, 1));
+          if (d.do === 'approve') {
+            const g = groups()[sel.c];
+            return act(
+              'approve',
+              { ids: g.m.filter((x) => x.state === 'waiting' && seen[x.id]).map((x) => x.id) },
+              'Saving your approval.',
+            );
+          }
+          if (d.do === 'approve1') return act('approve', { ids: [d.id] }, 'Saving your approval.');
+          if (d.do === 'change')
+            return act(
+              'change',
+              { id: d.id, subject: $('#e-s').value, text: $('#e-t').value },
+              'Saving and checking the text.',
+              () => {
+                edit = false;
+                draw();
+              },
+            );
+          if (d.do === 'write') return act('write', { company: d.company }, 'Writing the messages. This can take a minute.');
+          if (d.do === 'ads')
+            return act(
+              'ads',
+              { brief: $('#brief').value },
+              'The AI is writing. This can take a few minutes. Please keep this window open.',
+              (r) => {
+                if (r.ok && /ready/.test(r.text)) {
+                  sel.a = 'ads';
+                  draw();
+                }
+              },
+            );
+          if (d.do === 'winners')
+            return act('winners', {}, 'The AI is writing. This can take a few minutes. Please keep this window open.');
+          if (d.rm) {
+            if (t.dataset.sure) return act('remove', { id: d.rm }, 'Removing ' + d.rm + '.');
+            t.dataset.sure = 1;
+            t.textContent = 'Really remove?';
+            return;
+          }
+          if (d.do === 'auto') return act('auto', { on: !!d.on }, 'Saving.');
+          if (d.do === 'done') return act('done', { id: d.id, open: !!d.open }, 'Saving.');
+          if (d.do === 'call') return act('call', {}, 'Loading the call. This can take a minute.');
+          if (d.do) return act(d.do, {}, 'Working. Please wait.');
+        });
+        load();
+      })();
+    </script>
+  </body>
+</html>

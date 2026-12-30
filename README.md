@@ -7,6 +7,10 @@ Type a city, choose who you want to talk to, and the same engine works again wit
 
 ### [Open the live page](https://tarunmotwani18.github.io/lunch-proposal/?lang=en) · [Open the Ad Studio](https://tarunmotwani18.github.io/lunch-proposal/studio.html) · [Read the code](code/growth-engine.js)
 
+| 242 | 52 | 35 | 2 |
+|:---:|:---:|:---:|:---:|
+| companies checked | fit the ideal customer | ads with 18 different ideas | cities tested, without a change in the code |
+
 > Case study demo by Tarun Motwani. This is not an official Bella&Bona project. No company was contacted and no ad was published.
 
 ---
@@ -17,28 +21,31 @@ The engine has a lot of data. So there is one window on top of it that always an
 
 ![The start screen shows the next action and five steps](images/start-screen.jpg)
 
-Five steps, from choosing a city to following up a lead. New users don't have to understand the sheet behind it.
-
-![Messages can be approved only after they were opened](images/approve-messages.jpg)
-
-**People stay in control:** "Approve" works only after every message was opened. *All companies in these pictures are invented.*
+Five steps, from choosing a city to following up a lead. New users don't have to understand the sheet behind it. *The companies in the picture are invented.*
 
 ## How it fits together
 
 ```mermaid
-flowchart TD
-  U["Start screen"] --> S["Settings: city and persona"]
-  S --> L["1. Lead engine"]
-  L -->|"scored top 10"| O["2. Outreach engine"]
-  S --> A["3. Creative engine"]
-  A -->|"ad code in every link"| P["4. Lead magnet"]
-  P -->|"lead, task, follow-up"| G["Google Sheet"]
-  O -->|"drafts"| H{"A person approves"}
-  P -->|"only with consent"| V["AI voice call"]
-  V -->|"status, summary, next step"| G
-  G --> R["Report: leads, meetings, euros"]
-  G -->|"which ad brought the lead"| A
+flowchart LR
+  S(["Start screen<br/>city and person"]) --> L["1. Find<br/>companies"]
+  S --> A["3. Make<br/>ads"]
+  L --> O["2. Write<br/>messages"]
+  O --> H{"A person<br/>approves"}
+  A --> P["4. Catch leads<br/>on a web page"]
+  P --> V["AI call<br/>only with consent"]
+  H --> G[("Google<br/>Sheet")]
+  V --> G
+  P --> G
+  G ==>|"what to do next, which ads work"| S
+  classDef pink fill:#FFABD2,stroke:#00472F,color:#00352A
+  classDef green fill:#00472F,stroke:#00472F,color:#FFFFFF
+  classDef light fill:#FFF6EC,stroke:#00472F,color:#00352A
+  class S,H pink
+  class L,O,A,P,V green
+  class G light
 ```
+
+Every result goes back to the start. So the engine knows which ad brought a lead, and the person sees what is next.
 
 ## The four builds
 
@@ -58,7 +65,11 @@ Turns a city into a ranked list of companies.
 - Writes five messages in 15 days for each of the top 10 companies: three emails and two for LinkedIn
 - An AI voice agent runs a simulated qualification call. It says that it is an AI, answers objections and books a demo
 - The result goes back to the sheet: status, summary and next step
-- **Nothing leaves without a click from a person**
+- **Nothing leaves without a click from a person.** "Approve" works only after every message was opened
+
+![Messages can be approved only after they were opened](images/approve-messages.jpg)
+
+*All companies in this picture are invented.*
 
 ### 3. Creative engine
 
@@ -98,6 +109,15 @@ An office manager answers a few questions and gets the monthly cost and a finish
 | Check ads for false claims | Decide which ads go live |
 | Save leads, create tasks, write the report | Contact any company |
 
+## What went wrong, and what I changed
+
+| What happened | What I learned | What I changed |
+|---|---|---|
+| I got lost in my own sheet. It had about 18 tabs, and I didn't know what to do next | A working tool is not the same as a usable one | One start screen with five steps. I tested it with the same four tasks: first with the tabs, then with the screen |
+| The AI wrote correct but boring ads, such as "Hidden costs at lunch?" | "Be creative" is not an instruction | The AI now sees five strong examples and a list of dull phrases. It writes more ideas than needed, and the best ones stay. The next one was "We couldn't print it bigger." |
+| The bowl on the web page moved in visible steps | Checking that something works is not checking how it feels | Every ingredient is now its own picture and moves separately |
+| In a copy of the sheet, "Set up" would have emptied the company list | Test the dangerous buttons in a copy first | The set-up never touches an existing list |
+
 ## Built with care
 
 - **Consent first.** Under German law (UWG §7), advertising emails need consent, also between companies. Drafts stay drafts until the person has agreed.
@@ -122,7 +142,8 @@ An office manager answers a few questions and gets the monthly cost and a finish
 | [`index.html`](index.html) | The lead magnet, everything in one file |
 | [`studio.html`](studio.html) | The Ad Studio, which creates images, carousels and videos in the browser |
 | [`code/growth-engine.js`](code/growth-engine.js) | The engine: Google Apps Script behind the sheet |
-| [`code/start-screen.js`](code/start-screen.js) | The window with the five steps |
+| [`code/start-screen`](code/start-screen) | The start screen in readable form: `server.js` for the logic, `window.html` for the design |
+| [`code/start-screen.js`](code/start-screen.js) | The same start screen as one file with pictures and fonts, ready to paste |
 | [`images`](images) | Pictures for this page |
 
 The company list, the contacts and the call recording are **not** here, because they contain data about real people.
