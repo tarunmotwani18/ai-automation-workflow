@@ -25,27 +25,43 @@ Five steps, from choosing a city to following up a lead. New users don't have to
 
 ## How it fits together
 
+**There are two ways to a customer, and both end in a booked demo.**
+
 ```mermaid
 flowchart LR
-  S(["Start screen<br/>city and person"]) --> L["1. Find<br/>companies"]
-  S --> A["3. Make<br/>ads"]
-  L --> O["2. Write<br/>messages"]
-  O --> H{"A person<br/>approves"}
-  A --> P["4. Catch leads<br/>on a web page"]
-  P --> V["AI call<br/>only with consent"]
-  H --> G[("Google<br/>Sheet")]
-  V --> G
-  P --> G
-  G ==>|"what to do next, which ads work"| S
+  S(["START<br/>Choose a city<br/>and a person"])
+  subgraph W1["WE GO TO THEM"]
+    direction LR
+    L["Find companies<br/>that fit"] --> O["Write personal<br/>messages"] --> H{"A person<br/>approves"}
+  end
+  subgraph W2["THEY COME TO US"]
+    direction LR
+    A["Make ads"] --> P["Web page shows<br/>the monthly cost"] --> V["AI call, only<br/>with consent"]
+  end
+  D(["GOAL<br/>Demo booked"])
+  S --> W1
+  S --> W2
+  W1 --> D
+  W2 --> D
+  D ==>|"What worked? Do more of it."| S
   classDef pink fill:#FFABD2,stroke:#00472F,color:#00352A
   classDef green fill:#00472F,stroke:#00472F,color:#FFFFFF
-  classDef light fill:#FFF6EC,stroke:#00472F,color:#00352A
-  class S,H pink
+  class S,D,H pink
   class L,O,A,P,V green
-  class G light
+  style W1 fill:#FFF6EC,stroke:#00472F,color:#00352A
+  style W2 fill:#FFF6EC,stroke:#00472F,color:#00352A
 ```
 
-Every result goes back to the start. So the engine knows which ad brought a lead, and the person sees what is next.
+| Step | What goes in | What the engine does | What comes out | Made with |
+|---|---|---|---|---|
+| **Find companies** | A city and a person to talk to | Searches public pages, reads the facts, gives points | A top 10 with reasons and sources | Serper.dev, Gemini, OpenStreetMap |
+| **Write messages** | The top 10 | Uses one real reason for each company | Five messages for each, as drafts | Fixed texts, Gemini |
+| **A person approves** | The drafts | Lets you approve only what you have opened | Messages that are ready to send | Start screen |
+| **Make ads** | One sentence | Writes ideas, keeps the best, rejects false claims | Images, carousels and videos | Gemini, Ad Studio |
+| **Web page** | A click on an ad | Calculates the cost and writes a proposal | A lead with score, task and follow-up | GitHub Pages, Apps Script |
+| **AI call** | A lead who agreed | Talks, answers doubts, offers a demo | Status, summary and next step | Vapi, Gemini |
+
+Everything is saved in one Google Sheet. It remembers which ad brought which lead, so the engine can stop weak ads and write more of the strong ones.
 
 ## The four builds
 
