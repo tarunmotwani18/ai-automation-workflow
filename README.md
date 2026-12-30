@@ -1,55 +1,134 @@
-# Your office lunch proposal in 60 seconds
+# AI growth engine for B2B lunch leads
 
-**[Open the live page in English](https://tarunmotwani18.github.io/lunch-proposal/?lang=en)** · [Auf Deutsch öffnen](https://tarunmotwani18.github.io/lunch-proposal/)
+**One Google Sheet that finds companies, writes the outreach, makes the ads and catches the leads.**
+Type a city, choose who you want to talk to, and the same engine works again without a change in the code.
 
-![The page: opening, bowl coming apart, questions and finished proposal](preview.jpg)
+[![The lead magnet on a computer and a phone](preview.jpg)](https://tarunmotwani18.github.io/lunch-proposal/?lang=en)
 
-An office manager answers four questions and gets a finished lunch proposal to forward to the management. The company gets a new lead and a task for sales.
+### [Open the live page](https://tarunmotwani18.github.io/lunch-proposal/?lang=en) · [Open the Ad Studio](https://tarunmotwani18.github.io/lunch-proposal/studio.html) · [Read the code](code/growth-engine.js)
 
-> Demo for a case study by Tarun Motwani. Not an official Bella&Bona page.
+> Case study demo by Tarun Motwani. This is not an official Bella&Bona project. No company was contacted and no ad was published.
 
-## How it works
+---
+
+## How it fits together
 
 ```mermaid
-flowchart LR
-  A[Four questions] --> B[Monthly cost]
-  B --> C[Name, company, email, role]
-  C --> D[Finished proposal: email or PDF]
-  C --> E[Google Sheet: lead with score]
-  E --> F[Task for sales, always]
-  E --> G{Email allowed?}
-  G -- yes, test address --> H[Email is sent]
-  G -- otherwise --> I[Draft or no email]
-  E --> J{AI call allowed?}
-  J -- yes --> K[A person starts the simulated call]
+flowchart TD
+  S["Settings: city and persona"] --> L["1. Lead engine"]
+  L -->|"scored top 10"| O["2. Outreach engine"]
+  S --> A["3. Creative engine"]
+  A -->|"ad code in every link"| P["4. Lead magnet"]
+  P -->|"lead, task, follow-up"| G["Google Sheet"]
+  O -->|"drafts"| H{"A person approves"}
+  P -->|"only with consent"| V["AI voice call"]
+  V -->|"status, summary, next step"| G
+  G --> R["Report: leads, meetings, euros"]
+  G -->|"which ad brought the lead"| A
 ```
 
-## Try it
+## The four builds
 
-1. Open the page and choose the office days. The bowl fills up and the cost changes.
-2. Create the proposal with a made-up company. For a real email, use an @bellabona.com address and tick the email box.
-3. Copy the proposal as an email or save it as a PDF.
+### 1. Lead engine
 
-The new lead and the task appear in a private Google Sheet, which is shown in the demo video.
+Turns a city into a ranked list of companies.
 
-## How the cost is calculated
+- Finds company names, then checks size, industry, address, lunch situation and one contact person
+- Looks for buying signals, such as hiring, a new office or growth
+- Shows the points for every score, and a source for the facts
+- Says "unknown" when no source gives an answer. Estimates are marked and never reach the top 10
 
-People × share who join × office days a month (at most 15 per person) × company share per meal.
+**Test:** 242 companies checked in Nuremberg, 52 fit the ideal customer. A second run for Hamburg with a finance persona needed two changed cells.
 
-- Company share: €3.10 or €7.80 per meal, based on the German tax values for 2027
-- Meal price: €7.90 to €10.40
-- Starting value: 25% join on an office day. This is an estimate from public numbers, and visitors can change it.
+### 2. Outreach engine
 
-This is for orientation and is not tax advice.
+- Writes five messages in 15 days for each of the top 10 companies: three emails and two for LinkedIn
+- An AI voice agent runs a simulated qualification call. It says that it is an AI, answers objections and books a demo
+- The result goes back to the sheet: status, summary and next step
+- **Nothing leaves without a click from a person**
 
-## Good to know
+### 3. Creative engine
 
-- Emails go only to test addresses. Nobody is called automatically.
-- No cookies and no analytics. Search engines are asked not to list the page.
-- Entries are deleted after the selection process.
-- Office lunch in Nuremberg is shown as planned, not as an existing offer.
-- The German text still needs a check by a fluent speaker.
+One sentence is the brief. The AI writes the texts, the quality check reads them, and the Ad Studio turns them into finished files in the browser.
 
-## Built with
+![Twelve of the 35 ads](images/ads.jpg)
 
-One HTML file, three.js for the 3D bowl, Google Apps Script and Google Sheets. Built with the help of Claude, checked with Gemini and Muse.
+- 35 ads, 18 angles, 4 formats: images, carousels, videos and posters
+- Every ad in English and German
+- Test rules stop weak angles. Winners get new hooks
+
+<table>
+<tr>
+<td width="28%"><img src="images/match-video.gif" alt="Video ad: It's a match"></td>
+<td><img src="images/rejected-ad.jpg" alt="The Ad Studio rejects an ad with false claims"><br><b>The quality check at work.</b> This ad promises "tax-free" lunch and invents customers, so the studio refuses to create it and says why.</td>
+</tr>
+</table>
+
+### 4. Lead magnet
+
+An office manager answers a few questions and gets the monthly cost and a finished proposal for the boss.
+
+![The bowl opens while you scroll](images/bowl-scroll.gif)
+
+- Saves the lead, gives it a score and creates a task for sales
+- Knows which ad the visitor came from
+- Separate, optional consent for emails and for an AI call
+
+**Try it:** open the page, use a made-up company and tick the email box. In this demo, real emails go only to test addresses.
+
+## What runs automatically, and what doesn't
+
+| Automatic | Only with a person |
+|---|---|
+| Find, check and score companies | Approve every message |
+| Write drafts in German and English | Start an AI call |
+| Check ads for false claims | Decide which ads go live |
+| Save leads, create tasks, write the report | Contact any company |
+
+## Built with care
+
+- **Consent first.** Under German law (UWG §7), advertising emails need consent, also between companies. Drafts stay drafts until the person has agreed.
+- **No invented proof.** No made-up customers, reviews or savings. The numbers in the ad test are marked as examples.
+- **No keys in the code.** They are stored in the owner's Google account.
+- **No cookies and no analytics** on the page.
+- The bowl is a 3D picture of an example dish.
+
+## Tools
+
+| Part | Tools |
+|---|---|
+| Engine | Google Sheets, Google Apps Script, Gemini API, Serper.dev, OpenStreetMap data |
+| Voice agent | Vapi |
+| Page and Ad Studio | HTML, JavaScript, three.js, Blender, GitHub Pages |
+| Building and checking | Claude, Gemini, Muse |
+
+## What is in this project
+
+| File | What it is |
+|---|---|
+| [`index.html`](index.html) | The lead magnet, everything in one file |
+| [`studio.html`](studio.html) | The Ad Studio, which creates images, carousels and videos in the browser |
+| [`code/growth-engine.js`](code/growth-engine.js) | The Google Apps Script behind the sheet |
+| [`images`](images) | Pictures for this page |
+
+The company list, the contacts and the call recording are **not** here, because they contain data about real people.
+
+<details>
+<summary><b>Run the engine yourself</b></summary>
+
+1. Create an empty Google Sheet and open **Extensions > Apps Script**.
+2. Paste `code/growth-engine.js` into the file `Code` and save.
+3. Choose `setUpEverything` and click **Run**. Reload the sheet.
+4. Use the menu **Growth Engine > 2. Save my keys**. You need your own keys for Serper.dev and Gemini.
+5. Choose the city and the persona in "Settings", then click **Growth Engine > 4. Quick run**.
+
+The voice agent also needs a Vapi key. The web form needs its own web app deployment.
+
+</details>
+
+## Limits
+
+- The rates for clicks and forms are assumptions. A real test would replace them in the first week.
+- Contacts come from public pages and can be out of date.
+- The voice call is a simulation in the browser, not a phone call.
+- The text about taxes is for orientation and is not tax advice.
