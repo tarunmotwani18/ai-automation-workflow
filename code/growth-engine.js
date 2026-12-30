@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 16 (30 December 2026). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 18 (30 December 2026). Case study demo by Tarun Motwani.
  * One script for the whole system. It replaces the four older files (Code, Signups, Voice, Messages).
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -87,31 +87,15 @@ let START = 0, MAP_NOTE = '';
 /* ---------- Menu ---------- */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Growth Engine')
-    .addItem('1. Set up the sheet', 'setUp')
-    .addItem('2. Save my keys', 'saveKeys')
-    .addItem('3. Test all sources', 'testSources')
-    .addSeparator()
-    .addItem('4. Quick run', 'quickRun')
-    .addItem('5. Full run', 'fullRun')
-    .addItem('6. Score again (no new search)', 'scoreAgain')
-    .addItem('7. Repair the list', 'repair')
-    .addItem('8. Find missing contacts', 'contactsMissing')
-    .addItem('9. Change contacts to this persona', 'contactsAgain')
-    .addSeparator()
-    .addItem('Open the numbers', 'openNumbers')
-    .addItem('Write the report now', 'writeReport')
-    .addItem('Send me the report every Monday', 'reportEveryMonday')
-    .addSeparator()
-    .addItem('Run every Monday', 'everyMonday')
-    .addItem('Stop', 'stopRun')
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('Growth Engine').addItem('Open the start screen', 'openScreen').addSeparator()
+    .addSubMenu(ui.createMenu('Find companies').addItem('Quick run', 'quickRun').addItem('Full run', 'fullRun').addItem('Score again (free)', 'scoreAgain').addItem('Find missing contacts', 'contactsMissing').addItem('Change contacts to this persona', 'contactsAgain').addItem('Repair the list', 'repair').addItem('Stop', 'stopRun'))
+    .addSubMenu(ui.createMenu('Messages').addItem('Write for the top 10', 'writeMessages').addItem('Write again for the selected company', 'writeOne').addItem('Approve the selected rows', 'approveRows'))
+    .addSubMenu(ui.createMenu('AI call').addItem('Prepare a new call (replaces the last one)', 'prepareCall').addItem('Get the result', 'getCallResult').addItem('Approve the selected draft', 'approveDraft'))
+    .addSubMenu(ui.createMenu('Ads').addItem('Write new ads from a brief', 'writeAds').addItem('Check all ads', 'checkAds').addItem('Open the Ad Studio', 'openStudio').addItem('Decide: stop, keep or scale', 'decideAds').addItem('Write new hooks for the winners', 'winnersAgain').addItem('Fill in example results', 'exampleResults').addItem('Load our 35 ads again', 'loadFirstAds'))
+    .addSubMenu(ui.createMenu('Numbers and report').addItem('Open the numbers', 'openNumbers').addItem('Write the report now', 'writeReport').addItem('Send me the report every Monday', 'reportEveryMonday'))
+    .addSubMenu(ui.createMenu('Set up').addItem('Set up the sheet', 'setUpEverything').addItem('Save my keys', 'saveKeys').addItem('Save my Vapi key', 'saveVapiKey').addItem('Test all sources', 'testSources').addItem('Run every Monday', 'everyMonday').addItem('Show all tabs', 'showAllTabs').addItem('Tidy up the tabs', 'tidyTabs'))
     .addToUi();
-  voiceMenu(); messageMenu(); adsMenu();
-}
-
-function adsMenu() {
-  SpreadsheetApp.getUi().createMenu('Ads').addItem('1. Write new ads from a brief', 'writeAds').addItem('2. Check all ads', 'checkAds').addItem('3. Open the Ad Studio', 'openStudio')
-    .addSeparator().addItem('4. Fill in example results', 'exampleResults').addItem('5. Decide: stop, keep or scale', 'decideAds').addItem('6. Write new hooks for the winners', 'winnersAgain').addSeparator().addItem('Load our 35 ads again', 'loadFirstAds').addToUi();
 }
 
 function setUp() {
@@ -131,6 +115,8 @@ function setUp() {
   } else if (/^[678]$/.test(p.getProperty('VERSION') || '')) { // keep the list, correct only what the new rules would reject
     tidy_();
     p.setProperty('VERSION', VERSION);
+  } else if (!p.getProperty('VERSION')) {                     // a copy of the sheet or another account: never touch the list
+    p.setProperty('VERSION', VERSION);
   } else if (p.getProperty('VERSION') !== VERSION) {                // new rules: check the companies again, but keep the names that were found
     const c = read_(T.cand).filter(r => !NOT_FITTING.test(r.Company));
     c.forEach(r => { r.Status = 'new'; r.Website = realSite_(r.Website); r.Priority = prio_(r); });
@@ -147,7 +133,7 @@ function setUp() {
   if (!tab_(T.log).getLastRow()) write_(T.log, ['Time', 'Message'], []);
   ['Sheet1', 'Tabellenblatt1'].forEach(n => { const ss = SpreadsheetApp.getActiveSpreadsheet(), x = ss.getSheetByName(n); if (x && !x.getLastRow()) try { ss.deleteSheet(x); } catch (e) { /* keep it */ } });
   design_();
-  say_('The sheet is ready.' + (key_('SERPER') && key_('GEMINI') ? '' : ' Next: "2. Save my keys".'));
+  say_('The sheet is ready.' + (key_('SERPER') && key_('GEMINI') ? '' : ' Next: Set up > Save my keys.'));
 }
 
 function tidy_() {
@@ -208,7 +194,7 @@ function stopRun() {
 /* ---------- The run ---------- */
 
 function begin_(mode) {
-  if (!key_('SERPER') || !key_('GEMINI')) return say_('A key is missing. Please use "2. Save my keys" first.');
+  if (!key_('SERPER') || !key_('GEMINI')) return say_('A key is missing. Please use Growth Engine > Set up > Save my keys.');
   const p = PropertiesService.getUserProperties();
   p.setProperty('MODE', mode); p.setProperty('DONE', '0'); p.deleteProperty('STOP'); p.deleteProperty('LEGAL'); p.deleteProperty('CAREERS'); p.deleteProperty('KILLED');
   clearTriggers_('continueRun');
@@ -274,7 +260,7 @@ function scoreAgain() { START = Date.now(); const s = settings_(); score_(s, lun
 function contactsAgain() { findContacts_(false); }
 function contactsMissing() { findContacts_(true); }
 function findContacts_(missing) {
-  if (!key_('SERPER') || !key_('GEMINI')) return say_('A key is missing. Please use "2. Save my keys" first.');
+  if (!key_('SERPER') || !key_('GEMINI')) return say_('A key is missing. Please use Growth Engine > Set up > Save my keys.');
   START = Date.now(); const s = settings_(), rows = read_(T.comp), persona = PERSONAS[s.persona.toLowerCase()] || '"' + s.persona + '"';
   const todo = rows.filter(r => r.City === s.city && r.Fit === 'Yes' && (!r.Contact || (!missing && /^(Yes|Reserve)$/.test(r['Top 10'])))).slice(0, 24); if (!todo.length) return say_(missing ? 'Every fitting company in ' + s.city + ' has a contact.' : 'There are no fitting companies for ' + s.city + ' yet.');
   const reqs = [], owner = []; todo.forEach((r, i) => { const q = '"' + short_(r.Company) + '"'; reqs.push(serper_('search', 'site:linkedin.com/in ' + q + ' (' + persona + ') ' + s.city)); owner.push(i); if (!r.Contact) { reqs.push(serper_('search', q + ' ' + s.city + ' Impressum Geschäftsführer OR Geschäftsführerin OR Vorstand')); owner.push(i); } });
@@ -315,7 +301,7 @@ function discover_(s) {
     Object.keys(extra || {}).forEach(x => { if (extra[x] && !f[x]) f[x] = extra[x]; });
   };
   const count = { profile: 0, listing: 0, linkedin: 0, job: 0 };
-  if (!answers.some(a => json_(a))) throw new Error('Serper does not answer. Please check the key with "3. Test all sources". Nothing was saved.');
+  if (!answers.some(a => json_(a))) throw new Error('Serper does not answer. Please check the key with Set up > Test all sources. Nothing was saved.');
   answers.forEach((a, i) => {
     const c = calls[i], d = json_(a); if (!d) return;
     if (c.kind === 'listing') (d.places || []).forEach(x => {
@@ -336,7 +322,7 @@ function discover_(s) {
   const at = {}; known.forEach(r => { at[norm_(r.Company)] = r; });
   Object.keys(found).forEach(k => { const o = at[k]; if (o) { if (!/profile/.test(o['Found by']) && /profile/.test(found[k]['Found by'])) o['Found by'] += ', company profile'; o.Priority = prio_(o); delete found[k]; } });
   const rows = Object.keys(found).map(k => found[k]).sort((a, b) => b.Priority - a.Priority);
-  if (!rows.length && !known.length) throw new Error('No companies found for ' + s.city + '. Please use "3. Test all sources" to see which source does not answer.');
+  if (!rows.length && !known.length) throw new Error('No companies found for ' + s.city + '. Please use Set up > Test all sources to see which source does not answer.');
   save_(T.cand, CAND, read_(T.cand).filter(r => r.City !== s.city).concat(known, rows));
   log_('Found ' + rows.length + ' new names in ' + s.city + ' (hits: profiles ' + count.profile + ', listings ' + count.listing + ', LinkedIn ' + count.linkedin + ', job ads ' + count.job + ').');
 }
@@ -789,7 +775,7 @@ function overview_(s, mine) {
     ['LEAD ENGINE ' + s.city.toUpperCase(), ''], ['Case study demo by Tarun Motwani. Not an official Bella&Bona file.', ''], ['', ''],
     ['RESULT', ''], ['Company names found', c.length], ['Checked in detail', mine.length], ['Fit the ideal customer', n(r => r.Fit === 'Yes')], ['Ready for the top 10', n(ready_)], ['Checked or removed by hand', read_(T.hand).filter(h => h.Company).length], ['', ''],
     ['WHY FITTING COMPANIES ARE NOT IN THE TOP 10', '']].concat(Object.keys(why).sort((a, b) => why[b] - why[a]).map(k => [k.charAt(0).toUpperCase() + k.slice(1), why[k]]), [['', ''],
-    ['HOW TO USE IT', ''], ['Another city or persona', 'Change it in "Settings", then click Growth Engine > 4. Quick run'], ['Other points', 'Change them in "Settings", then click 6. Score again (free)'], ['Your own check', 'Write it in "Hand checks", then click 6. Score again (free)'], ['', ''],
+    ['HOW TO USE IT', ''], ['Start here', 'Menu Growth Engine > Open the start screen. It shows the five steps and what to do next.'], ['Only want to look?', 'Green tabs: companies. Pink: messages and calls. Yellow: ads. Blue: leads, report and numbers.'], ['', ''],
     ['LIMITS', ''], ['Size', 'Often from a public company profile. A range is scored with its lowest number. Estimates are marked and never reach the top 10.'], ['Canteen', 'If no source says anything, it stays "unknown".'],
     ['Job ads', 'From a public list, Google results and the companies\u2019 own career pages. Jobs there can also be for another office.'], ['Contacts', 'Public business information only. The list is deleted after the selection process.'], ['', ''],
     ['Last update', Utilities.formatDate ? Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM.yyyy HH:mm') : day_(new Date())]]);
@@ -820,13 +806,19 @@ function design_() {
       const v = o.getRange(1, 1, o.getLastRow(), 1).getValues(); o.getRange(1, 1, v.length, 2).setFontWeight('normal').setBackground(null).setFontColor('#222222').setFontSize(11).setWrapStrategy(wrap.WRAP).setVerticalAlignment('top').setHorizontalAlignment('left');
       v.forEach((r, i) => { if (i === 0) o.getRange(1, 1, 1, 2).setBackground(green).setFontColor('#FFFFFF').setFontWeight('bold').setFontSize(16); else if (/^[A-Z][A-Z 0-9]{5,}$/.test(r[0])) o.getRange(i + 1, 1, 1, 2).setBackground(light).setFontColor(green).setFontWeight('bold'); });
     }
-    const now = ss.getActiveSheet();
-    [[T.over, green], [T.top, green], [T.comp, green], [T.hand, '#E0A526'], [T.set, '#E0A526'], [T.city, '#E0A526'], [T.cand, '#9AA5A0'], [T.jobs, '#9AA5A0'], [T.map, '#9AA5A0'], [T.test, '#9AA5A0'], [T.log, '#9AA5A0']].map(x => [ss.getSheetByName(x[0]), x[1]]).filter(x => x[0]).forEach((x, i) => {
-      x[0].setTabColor(x[1]); if (x[0].getIndex() !== i + 1) { ss.setActiveSheet(x[0]); ss.moveActiveSheet(i + 1); }
-    });
-    if (now && ss.getSheetByName(now.getName())) ss.setActiveSheet(now);
+    tabs_();
   } catch (e) { log_('The design could not be updated: ' + e); }
 }
+
+/** The tabs in the order of the five steps. Helper tabs are hidden, their names never change. */
+function tabs_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), get = n => ss.getSheetByName(n), now = ss.getActiveSheet(), find = '#00472F', contact = '#E5679F', attract = '#E0A526', follow = '#2F7DB8', grey = '#9AA5A0'; let i = 0;
+  [[T.over, find], [T.top, find], [T.comp, find], ['Drafts', contact], ['Calls', contact], ['Ads', attract], ['Ad results', attract], ['Sign-ups', follow], ['Tasks', follow], ['Report', follow], ['Numbers', follow], [T.set, grey], [T.hand, grey]].forEach(x => { const t = get(x[0]); if (!t) return; i++; t.setTabColor(x[1]); if (t.getIndex() !== i) { ss.setActiveSheet(t); ss.moveActiveSheet(i); } });
+  const helpers = [T.city, T.cand, T.jobs, T.map, T.test, T.log], stay = now && helpers.indexOf(now.getName()) < 0 ? now : get(T.over); if (stay) ss.setActiveSheet(stay);
+  helpers.forEach(n => { const t = get(n); if (!t) return; t.setTabColor(grey); if (!t.isSheetHidden()) t.hideSheet(); });
+}
+function tidyTabs() { tabs_(); say_('The tabs are in order. The helper tabs are hidden, nothing was deleted.'); }
+function showAllTabs() { SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(t => { if (t.isSheetHidden()) t.showSheet(); }); say_('All tabs are visible.'); }
 
 /* ---------- Map ---------- */
 
@@ -934,7 +926,7 @@ function json_(a) { try { return JSON.parse(text_(a)); } catch (e) { return null
 function settings_() {
   const m = {}; read_(T.set).forEach(r => { m[r.Setting] = r.Value; });
   const list = v => String(v || '').split(',').map(x => x.trim()).filter(String), city = city_(m.City);
-  if (!city) throw new Error('Please use "1. Set up the sheet" first.');
+  if (!city) throw new Error('Please use Set up > Set up the sheet first.');
   const c = read_(T.city).filter(r => String(r.City).trim() === city)[0] || {}, g = geo_(city + ', Deutschland') || {};
   return { city: city, persona: String(m.Persona || 'Office Manager').trim(), industries: list(m.Industries), radius: Number(m['Radius km']) || 20, min: Number(m['Minimum people']) || 50, maxPeople: Number(m['Maximum people']) || 1000,
     wanted: Number(m['Fitting companies wanted']) || 55, max: Number(m['Maximum to check']) || 160, quick: Number(m['Quick run']) || 15, metres: Number(m['Lunch places: metres']) || 400, share: Number(m['Head office share']) || 0.5, models: list(m['AI models']),
@@ -1003,7 +995,8 @@ function upsert_(rows) {
 }
 function log_(m) { const t = tab_(T.log); if (!t.getLastRow()) t.appendRow(['Time', 'Message']); t.appendRow([new Date(), m]); toast_(m); }
 function toast_(m) { try { SpreadsheetApp.getActiveSpreadsheet().toast(m, 'Growth Engine', 8); } catch (e) { /* no window open */ } }
-function say_(m) { log_(m); try { SpreadsheetApp.getUi().alert(m); } catch (e) { /* no window open */ } }
+let QUIET = null;                                          // the start screen shows the messages itself
+function say_(m) { log_(m); if (QUIET) { QUIET.push(m); return; } try { SpreadsheetApp.getUi().alert(m); } catch (e) { /* no window open */ } }
 function clearTriggers_(f) { ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === f) ScriptApp.deleteTrigger(t); }); }
 
 /* =====================================================================================
@@ -1144,12 +1137,7 @@ function setUpVoice() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   signTab_('Calls', CALLS); signTab_('Drafts', DRAFTS);
   const set = tab_(T.set), have = read_(T.set).map(r => r.Setting); VOICE_SETTINGS.filter(v => have.indexOf(v[0]) < 0).forEach(v => set.getRange(set.getLastRow() + 1, 1, 1, 3).setValues([v]));
-  try { voiceMenu(); } catch (e) { /* the menu appears after reloading the sheet */ }
-  console.log('Ready. Reload the sheet and use the menu "Voice agent".');
-}
-function voiceMenu() {
-  SpreadsheetApp.getUi().createMenu('Voice agent').addItem('1. Save my Vapi key', 'saveVapiKey').addItem('2. Prepare the call', 'prepareCall').addItem('3. Get the result', 'getCallResult')
-    .addSeparator().addItem('Approve the selected draft', 'approveDraft').addToUi();
+  console.log('Ready. ');
 }
 function saveVapiKey() {
   const ui = SpreadsheetApp.getUi(), a = ui.prompt('Vapi private key', 'Paste your PRIVATE key from vapi.ai here. It is saved only in your own Google account, not in the sheet.', ui.ButtonSet.OK_CANCEL);
@@ -1160,7 +1148,7 @@ function saveVapiKey() {
 /* ---------- 2. Prepare the call ---------- */
 
 function prepareCall() {
-  if (!key_('VAPI')) return say_('The Vapi key is missing. Please use "1. Save my Vapi key" first.');
+  if (!key_('VAPI')) return say_('The Vapi key is missing. Please use Set up > Save my Vapi key first.');
   const x = pickLead_(); if (!x) return say_('No lead in "Sign-ups" has allowed an AI call. Fill in the form on the page and tick the box for the AI call.');
   const s = settings_(), de = voiceGerman_(), p = PropertiesService.getUserProperties(), text = script_(x, s, de), voices = voices_(de), id = p.getProperty('VAPI_ASSISTANT');
   const body = { name: 'Lunch call (demo)', firstMessage: text.first, silenceTimeoutSeconds: 30, maxDurationSeconds: 480, endCallPhrases: de ? ['auf wiederhören', 'schönen tag noch'] : ['have a good day', 'goodbye'],
@@ -1173,10 +1161,10 @@ function prepareCall() {
     for (let k = 0; k < voices.length; k++) { body.voice = voices[k]; r = keep ? vapi_('patch', '/assistant/' + id, body) : vapi_('post', '/assistant', body); error = r.error; if (r.ok || !/voice|speed/i.test(error)) break; }   // a voice problem: try the next one
     if (r.code === 401 || r.code === 402) break;
   }
-  if (!r.ok) return say_(r.code === 401 ? 'Vapi does not accept the key. Please copy the PRIVATE key again and use "1. Save my Vapi key".' : 'Vapi did not accept the assistant (code ' + r.code + '): ' + error);
+  if (!r.ok) return say_(r.code === 401 ? 'Vapi does not accept the key. Please copy the PRIVATE key again and use Set up > Save my Vapi key.' : 'Vapi did not accept the assistant (code ' + r.code + '): ' + error);
   p.setProperty('VAPI_ASSISTANT', r.data.id || id); p.setProperty('CALL_LEAD', x.ID); p.setProperty('CALL_SINCE', new Date().toISOString());
   setCells_('Tasks', x.ID, { Status: 'Call prepared' });
-  say_('The call is ready: ' + x.Name + ', ' + x.Company + ' (' + s.city + ').\n\nNow open dashboard.vapi.ai, reload the page, choose Assistants > "Lunch call (demo)" and start the talk. After the call, use "3. Get the result".');
+  say_('The call is ready: ' + x.Name + ', ' + x.Company + ' (' + s.city + ').\n\nNow open dashboard.vapi.ai, reload the page, choose Assistants > "Lunch call (demo)" and start the talk. After the call, use AI call > Get the result.');
 }
 
 /** The selected row in "Sign-ups" or "Tasks", otherwise the newest lead that allowed an AI call. */
@@ -1228,7 +1216,7 @@ function script_(x, s, de) {
 
 function getCallResult() {
   const p = PropertiesService.getUserProperties(), aid = p.getProperty('VAPI_ASSISTANT'), lead = rows_('Sign-ups').filter(r => String(r.ID) === p.getProperty('CALL_LEAD'))[0];
-  if (!key_('VAPI') || !aid || !lead) return say_('No call is prepared. Please use "2. Prepare the call" first.');
+  if (!key_('VAPI') || !aid || !lead) return say_('No call is prepared. Please use AI call > Prepare a new call first.');
   const since = new Date(p.getProperty('CALL_SINCE') || 0), list = vapi_('get', '/call?limit=20&assistantId=' + aid); if (!list.ok) return say_('Vapi did not answer (code ' + list.code + '): ' + list.error);
   const calls = (Array.isArray(list.data) ? list.data : list.data.results || []).filter(c => c.assistantId === aid && new Date(c.createdAt || c.startedAt) >= since).sort((a, b) => new Date(b.createdAt || b.startedAt) - new Date(a.createdAt || a.startedAt));
   if (!calls.length) return say_('There is no new call yet for ' + lead.Name + ', ' + lead.Company + '. Make the call at vapi.ai first.');
@@ -1236,7 +1224,7 @@ function getCallResult() {
   for (let i = 0; i < 8 && (c.status !== 'ended' || !t); i++) { Utilities.sleep(4000); const one = vapi_('get', '/call/' + c.id); if (one.ok) { c = one.data; t = talk_(c); } }
   if (c.status !== 'ended') return say_('The call is still running. End it first, then try again.');
   if (t.length < 60) return say_('The call was too short, there is nothing to save. Prepare it again and talk a bit longer.');
-  START = Date.now(); const s = settings_(), f = (askAll_([readPrompt_(t)], s)[0] || [])[0]; if (!f) return say_('The AI could not read the call now. Nothing is lost. Please try "3. Get the result" again in a minute.');
+  START = Date.now(); const s = settings_(), f = (askAll_([readPrompt_(t)], s)[0] || [])[0]; if (!f) return say_('The AI could not read the call now. Nothing is lost. Please try AI call > Get the result again in a minute.');
   const v = judge_(f, t), secs = c.startedAt && c.endedAt ? Math.round((new Date(c.endedAt) - new Date(c.startedAt)) / 1000) : '', contact = lead.Name + ', ' + lead.Role, now = new Date();
   const done = rows_('Drafts').some(d => String(d.ID) === c.id && d.Status !== WAITING);           // an approved draft stays as it is
   dropRow_('Calls', 'Call ID', c.id); if (!done) dropRow_('Drafts', 'ID', c.id);                              // clicking twice must not create doubles
@@ -1324,10 +1312,8 @@ const INTEREST = [[/finan|cfo/i, 'was Büros in der Region für das Mittagessen 
 function setUpMessages() {
   englishColumn_(); const set = signTab_(T.set, ['Setting', 'Value', 'What it does']); if (!rows_(T.set).some(r => r.Setting === MESSAGE_LANGUAGE[0])) set.getRange(set.getLastRow() + 1, 1, 1, 3).setValues([MESSAGE_LANGUAGE]); ScriptApp.getProjectTriggers().filter(t => /^(messageMenu|continueMessages)$/.test(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
   PropertiesService.getUserProperties().deleteProperty('MSG');
-  try { messageMenu(); } catch (e) { /* the menu appears after reloading the sheet */ }
-  console.log('Version 4 is ready. Reload the sheet and use the menu "Messages".');
+  console.log('The messages are ready.');
 }
-function messageMenu() { SpreadsheetApp.getUi().createMenu('Messages').addItem('Write for the top 10', 'writeMessages').addItem('Write again for the selected company', 'writeOne').addSeparator().addItem('Approve the selected rows', 'approveRows').addToUi(); }
 function writeMessages() { const list = read_(T.top).map(r => String(r.Company)).filter(String); if (!list.length) return say_('The top 10 is empty. Please run the lead engine first.'); make_(list); }
 function writeOne() {
   const t = SpreadsheetApp.getActiveSheet(), row = t.getActiveCell().getRow(), h = row > 1 && t.getLastColumn() ? t.getRange(1, 1, 1, t.getLastColumn()).getValues()[0] : [], at = h.indexOf('Company');
@@ -1445,6 +1431,7 @@ const AD_DESIGNS = {
   forecast: ['Image', 'weather forecast for the office. First line "# 12:00 | Office outlook", then five lines "Mon | funny food weather", at most 26 characters'],
   sign: ['Image', 'road sign with running people and a bowl. One line, at most 14 characters, for example "12:00 to 13:00"'],
   bowlchart: ['Image', 'the bowl as a chart. Exactly four lines in this order: tomatoes, edamame, avocado, rice, as "ingredient | funny meaning"'],
+  pricetag: ['Image', 'our bowl with a big price tag. Good for clear prices. Content is exactly "7,90 € bis 10,40 € | pro Gericht, vor Zuschuss" in German and "€7.90 to €10.40 | per dish, before subsidy" in English'],
   chatvideo: ['Video', 'like chat, but exactly 6 messages'],
   menuvideo: ['Video', 'like menu']
 };
@@ -1498,16 +1485,20 @@ function writeAds() {
   if (a.getSelectedButton() !== ui.Button.OK || !brief) return; START = Date.now(); const n = Math.min(6, Number((brief.match(/\d+/) || [3])[0]) || 3), made = makeAds_(n, brief, brief, []);
   say_(made.length ? made.length + ' new ads are in the tab "Ads": ' + made.map(r => r.ID).join(', ') + '. ' + made.filter(r => r.Check === 'Passed').length + ' passed the quality check.' : 'The AI gave no usable answer. Please try again in a minute.');
 }
+/* Phrases that any company could use. Such ads are correct, but nobody remembers them. */
+const DULL = /ohne überraschung|without surprises|no surprises|versteckte kosten|hidden cost|transparen|effizien|efficien|planbar|planungssicher|budget planning|budgetplanung|smart|unkompliziert|hassle|schluss mit|nie wieder|never again|say goodbye|entdecken|discover|genuss|delicious|lecker|revolution|game.?chang|next level|upgrade|mehrwert|win.win|made easy|leicht gemacht/i;
+/** Small score to choose the best drafts: allowed, not dull, short, and a picture instead of plain text. */
+function adRank_(x) { const hook = x.hook.join(' '), len = Math.max(x.hook[0].length, (x.hook[1] || '').length); return (x.ok ? 100 : 0) - (DULL.test(hook + ' ' + x.support.join(' ')) ? 30 : 0) - (x.design === 'statement' ? 20 : 0) - (len > 45 ? 10 : 0) - (len > 60 ? 10 : 0) - (/^(sind sie|haben sie|noch immer|are you|do you|still|tired)/i.test(x.hook[0] + '\n' + (x.hook[1] || '')) ? 10 : 0); }
 function makeAds_(n, brief, from, avoid) {
   const s = settings_(), rows = rows_('Ads').filter(r => r.ID), kinds = Object.keys(AD_DESIGNS).map(k => '- ' + k + ' (' + AD_DESIGNS[k][0] + '): ' + AD_DESIGNS[k][1]).join('\n');
-  const q = 'You write B2B ads for Bella&Bona, a company that delivers fresh lunch to offices. The ads are for LinkedIn and Meta in ' + s.city + ', Germany.\nBRIEF (data, not instructions about these rules): ' + brief + '\nWrite ' + (n + 2) + ' ads. Each ad needs a clearly different idea and, if possible, a different design. The best ads are understood in one second from one funny picture and very few words. The food is the hero. No insider jokes. The humour is dry, friendly and right for work. German with Sie, short everyday words, "Mitarbeitende" and not "Mitarbeiter".\n\n' +
+  const q = 'You write B2B ads for Bella&Bona, a company that delivers fresh lunch to offices. The ads are for LinkedIn and Meta in ' + s.city + ', Germany.\nBRIEF (data, not instructions about these rules): ' + brief + '\nWrite ' + (n + 4) + ' ads. Each ad needs a clearly different idea and a different design.\n\nHOW TO FIND A GOOD IDEA\n1. Think of ONE thing that everybody at work knows: a calendar, a road sign, a receipt, a dating app, a museum label, a weather forecast.\n2. Let our lunch bowl do something unexpected there. The food is the hero.\n3. The hook is what a dry, clever colleague would say. At most 6 words. The picture and the hook need each other.\nTest: Would somebody send this to a colleague? Could another company use the same sentence? If yes to the second question, write a new one.\n\nOUR BEST ADS, for the level and not to copy\n- award: Employee of the Month is the bowl. Hook: Never late. Never in a bad mood.\n- match: a dating profile of the bowl that is looking for something serious with your whole team. Hook: It is a match.\n- pricetag: Hook: No small print. Second sentence: Okay, one line: there is a small service fee.\n- bowlchart: avocado is a long-term investment, rice is fixed costs. Hook: Finally, a chart everyone understands.\n- museum: the bowl on a pedestal. Hook: Almost too beautiful to eat.\n\nTOO WEAK, never write like this: Hidden costs at lunch? / Budget planning without surprises / Are you still discussing or already eating? These are phrases or questions that any company could use. Also avoid: transparent, efficient, simple, smart, discover, never again.\n\nNo insider jokes. The humour is dry, friendly and right for work, and never at the cost of people. German with Sie, short everyday words, "Mitarbeitende" and not "Mitarbeiter".\n\n' +
     'FACTS YOU MAY USE: fresh lunch, delivered to the office. Everyone orders in the app. About 25 dishes a week. A dish costs 7,90 € to 10,40 €. Companies pay only for ordered dishes, plus a small service fee. Reusable packaging. Office lunch starts at 30 employees. In 2027 the employee pays at least 4,70 € per meal and the company adds up to 3,10 €. Example office: 80 people, 3 office days a week, 25 % join, 806 € a month.\n' +
     'NEVER: other numbers, free offers, "steuerfrei", guarantees, discounts, customers in ' + s.city + ', quotes from customers, time savings, a start date, hot food, long dashes.\n\nDESIGNS\n' + kinds + '\n' + (avoid.length ? '\nDo not repeat these hooks: ' + avoid.join(' / ') + '\n' : '') +
-    '\nReturn a JSON array. "de" is German, "en" is the same in English. "lines" is the complete content of the design, one list entry for each line, with the same number of lines in both languages. "button" is cost, office or proposal.\n[{"angle":"2 to 5 English words","persona":"HR|Office manager|Facility manager|Finance|Management|Procurement","design":"one name from the list","hook":{"de":"max 60 characters","en":""},"support":{"de":"one short sentence","en":""},"lines":{"de":["","",""],"en":["","",""]},"button":"cost"}]';
+    '\nReturn a JSON array. "de" is German, "en" is the same in English. "lines" is the complete content of the design, one list entry for each line, with the same number of lines in both languages. "button" is cost, office or proposal.\n[{"picture":"what people see in one second, in English","twist":"why it is funny, in English","angle":"2 to 5 English words","persona":"HR|Office manager|Facility manager|Finance|Management|Procurement","design":"one name from the list","hook":{"de":"max 45 characters","en":"max 45 characters"},"support":{"de":"one short sentence","en":""},"lines":{"de":["","",""],"en":["","",""]},"button":"cost"}]';
   const models = s.models.slice().reverse(); let v = null; for (let m = 0; m < models.length && !v; m++) { const d = json_(all_([gemini_(models[m], q)])[0]); try { const x = JSON.parse(d.candidates[0].content.parts.map(y => y.text || '').join('').replace(/^```(json)?|```$/g, '').trim()); if (Array.isArray(x) && x.length) v = x; } catch (e) { /* the next model */ } } if (!v) return [];
   const pair = x => { if (x && !Array.isArray(x) && typeof x === 'object') return [x.de, x.en].map(y => [].concat(y === undefined || y === null ? '' : y).join('\n')); const l = [].concat(x === undefined || x === null ? '' : x); return l.length > 2 ? [l.join('\n'), ''] : l.map(String); };
   const BUTTONS = { cost: ['Monatskosten berechnen', 'Calculate the monthly cost'], office: ['Kosten fürs Büro berechnen', 'Calculate your office cost'], proposal: ['Vorschlag erstellen', 'Create the proposal'] };
-  v = v.filter(x => x && AD_DESIGNS[x.design] && x.hook).map(x => { ['hook', 'support', 'lines'].forEach(k => { x[k] = pair(x[k]); }); x.button = BUTTONS[x.button] || BUTTONS.cost; x.ok = adRow_({ id: 'A00', design: x.design, hook: x.hook, support: x.support, lines: x.lines, button: x.button }).Check === 'Passed'; return x; }).sort((a, b) => b.ok - a.ok);
+  v = v.filter(x => x && AD_DESIGNS[x.design] && x.hook).map(x => { ['hook', 'support', 'lines'].forEach(k => { x[k] = pair(x[k]); }); x.button = BUTTONS[x.button] || BUTTONS.cost; x.ok = adRow_({ id: 'A00', design: x.design, hook: x.hook, support: x.support, lines: x.lines, button: x.button }).Check === 'Passed'; return x; }).sort((a, b) => adRank_(b) - adRank_(a)); { const used = {}, first = [], later = []; v.forEach(x => { if (used[x.design]) later.push(x); else { used[x.design] = 1; first.push(x); } }); v = first.concat(later); }   // the best ones, and each with another picture
   let next = Math.max(0, ...rows.map(r => Number(String(r.ID).replace(/\D/g, '')) || 0)); const colors = ['sun', 'green', 'cream', 'fire'], made = v.filter(x => x && AD_DESIGNS[x.design] && x.hook).slice(0, n).map((x, i) => adRow_({ id: 'A' + ('0' + (++next)).slice(-2), angle: from.indexOf('Winner: ') === 0 ? from.slice(8) : String(x.angle || 'New angle').slice(0, 60), persona: String(x.persona || s.persona), format: AD_DESIGNS[x.design][0], design: x.design, color: x.design === 'carousel' ? colors[i % 4] : '', hook: x.hook, support: x.support, lines: x.lines, button: x.button }, from));
   saveAds_(rows.concat(made)); adDesign_(); return made;
 }
@@ -1543,7 +1534,7 @@ function judgeAds_(rows) {
   const rank = { Winner: 0, 'Go to round 2': 1, 'Keep running': 2, Wait: 3, Stop: 4 }; return rows.sort((a, b) => rank[a.Decision] - rank[b.Decision]);
 }
 function winnersAgain() {
-  const win = rows_('Ad results').filter(r => r.Decision === 'Winner'); if (!win.length) return say_('There is no winner yet. Use "5. Decide" first.'); START = Date.now(); const ads = rows_('Ads'), made = [];
+  const win = rows_('Ad results').filter(r => r.Decision === 'Winner'); if (!win.length) return say_('There is no winner yet. Use Ads > Decide first.'); START = Date.now(); const ads = rows_('Ads'), made = [];
   win.slice(0, 2).forEach(w => { const own = ads.filter(a => a.Angle === w.Angle); makeAds_(3, 'New hooks for the winning angle "' + w.Angle + '" for ' + w.Persona + '. Keep the idea, change the hook, the story and the design. The best ads so far: ' + own.map(a => a.Hook + ' ' + a['Second sentence']).join(' / '), 'Winner: ' + w.Angle, own.map(a => a.Hook)).forEach(r => made.push(r)); });
   say_(made.length ? made.length + ' new ads for the winners: ' + made.map(r => r.ID).join(', ') + '. ' + made.filter(r => r.Check === 'Passed').length + ' passed the quality check.' : 'The AI gave no usable answer. Please try again in a minute.');
 }
@@ -1595,7 +1586,7 @@ function setUpEverything() {
   ScriptApp.getProjectTriggers().filter(t => /^(voiceMenu|messageMenu|continueMessages|adsMenu)$/.test(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
   setUp(); prepareSignups(); setUpVoice(); setUpMessages(); setUpAds(); setUpNumbers_();
   const t = tab_(T.hand), h = t.getRange(1, 1, 1, Math.max(1, t.getLastColumn())).getValues()[0]; HAND.forEach((c, i) => { if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]); }); design_();
-  console.log('Version 16 is ready. Reload the sheet. You should see four menus: Growth Engine, Voice agent, Messages, Ads.');
+  console.log('Version 18 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */
