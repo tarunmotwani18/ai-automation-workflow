@@ -25,36 +25,12 @@ Five steps, from choosing a city to following up a lead. New users don't have to
 
 ## How it fits together
 
-**We find companies, and we attract them. Both ways lead to one web page, and from there to a booked demo.**
+**There are two ways to a customer. Both lead to the same web page, and from there to a booked demo.**
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 10}, "themeVariables": {"fontSize": "18px"}}}%%
-flowchart LR
-  S(["START<br/>City and<br/>person"])
-  subgraph W1["WE CONTACT COMPANIES"]
-    direction LR
-    L["Find companies,<br/>write messages"] --> H["A person<br/>approves"]
-  end
-  subgraph W2["COMPANIES CONTACT US"]
-    direction LR
-    A["Write ads,<br/>check claims"] --> T["Create images<br/>and videos"]
-  end
-  P["WEB PAGE<br/>Cost and<br/>proposal"]
-  V["AI CALL<br/>Only with<br/>consent"]
-  D(["GOAL<br/>Demo<br/>booked"])
-  S --> W1 --> P
-  S --> W2 --> P
-  P --> V --> D
-  D ==>|"Do more of what worked"| S
-  classDef pink fill:#FFABD2,stroke:#00472F,color:#00352A
-  classDef green fill:#00472F,stroke:#00472F,color:#FFFFFF
-  class S,D,H pink
-  class L,A,T,P,V green
-  style W1 fill:#FFF6EC,stroke:#00472F,color:#00352A
-  style W2 fill:#FFF6EC,stroke:#00472F,color:#00352A
-```
+![Way 1: the engine finds companies, writes five messages, and a person approves them. Way 2: the engine writes ads, checks them for false claims, and creates images and videos. Both link to the same web page, which shows the cost and writes a proposal. If the person agreed, an AI calls. The goal is a booked demo.](images/how-it-works.jpg)
 
-*Pink: a person decides. Green: the engine works.*
+<details>
+<summary><b>The same steps as a table: what goes in, what comes out</b></summary>
 
 | Step | What goes in | What the engine does | What comes out | Made with |
 |---|---|---|---|---|
@@ -64,6 +40,8 @@ flowchart LR
 | **Make ads** | One sentence | Writes ideas, keeps the best, rejects false claims | Images, carousels and videos | Gemini, Ad Studio |
 | **Web page** | A click on an ad or on a link in a message | Calculates the cost and writes a proposal | A lead with score, task and follow-up | GitHub Pages, Apps Script |
 | **AI call** | A lead who agreed | Talks, answers doubts, offers a demo | Status, summary and next step | Vapi, Gemini |
+
+</details>
 
 Everything is saved in one Google Sheet. It remembers which ad brought which lead, so the engine can stop weak ads and write more of the strong ones.
 
