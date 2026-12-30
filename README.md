@@ -25,32 +25,36 @@ Five steps, from choosing a city to following up a lead. New users don't have to
 
 ## How it fits together
 
-**There are two ways to a customer, and both end in a booked demo.**
+**We find companies, and we attract them. Both ways lead to one web page, and from there to a booked demo.**
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 10}, "themeVariables": {"fontSize": "18px"}}}%%
 flowchart LR
-  S(["START<br/>Choose a city<br/>and a person"])
-  subgraph W1["WE GO TO THEM"]
+  S(["START<br/>City and<br/>person"])
+  subgraph W1["WE CONTACT COMPANIES"]
     direction LR
-    L["Find companies<br/>that fit"] --> O["Write personal<br/>messages"] --> H{"A person<br/>approves"}
+    L["Find companies,<br/>write messages"] --> H["A person<br/>approves"]
   end
-  subgraph W2["THEY COME TO US"]
+  subgraph W2["COMPANIES CONTACT US"]
     direction LR
-    A["Make ads"] --> P["Web page shows<br/>the monthly cost"] --> V["AI call, only<br/>with consent"]
+    A["Write ads,<br/>check claims"] --> T["Create images<br/>and videos"]
   end
-  D(["GOAL<br/>Demo booked"])
-  S --> W1
-  S --> W2
-  W1 --> D
-  W2 --> D
-  D ==>|"What worked? Do more of it."| S
+  P["WEB PAGE<br/>Cost and<br/>proposal"]
+  V["AI CALL<br/>Only with<br/>consent"]
+  D(["GOAL<br/>Demo<br/>booked"])
+  S --> W1 --> P
+  S --> W2 --> P
+  P --> V --> D
+  D ==>|"Do more of what worked"| S
   classDef pink fill:#FFABD2,stroke:#00472F,color:#00352A
   classDef green fill:#00472F,stroke:#00472F,color:#FFFFFF
   class S,D,H pink
-  class L,O,A,P,V green
+  class L,A,T,P,V green
   style W1 fill:#FFF6EC,stroke:#00472F,color:#00352A
   style W2 fill:#FFF6EC,stroke:#00472F,color:#00352A
 ```
+
+*Pink: a person decides. Green: the engine works.*
 
 | Step | What goes in | What the engine does | What comes out | Made with |
 |---|---|---|---|---|
@@ -58,7 +62,7 @@ flowchart LR
 | **Write messages** | The top 10 | Uses one real reason for each company | Five messages for each, as drafts | Fixed texts, Gemini |
 | **A person approves** | The drafts | Lets you approve only what you have opened | Messages that are ready to send | Start screen |
 | **Make ads** | One sentence | Writes ideas, keeps the best, rejects false claims | Images, carousels and videos | Gemini, Ad Studio |
-| **Web page** | A click on an ad | Calculates the cost and writes a proposal | A lead with score, task and follow-up | GitHub Pages, Apps Script |
+| **Web page** | A click on an ad or on a link in a message | Calculates the cost and writes a proposal | A lead with score, task and follow-up | GitHub Pages, Apps Script |
 | **AI call** | A lead who agreed | Talks, answers doubts, offers a demo | Status, summary and next step | Vapi, Gemini |
 
 Everything is saved in one Google Sheet. It remembers which ad brought which lead, so the engine can stop weak ads and write more of the strong ones.
@@ -124,6 +128,19 @@ An office manager answers a few questions and gets the monthly cost and a finish
 | Write drafts in German and English | Start an AI call |
 | Check ads for false claims | Decide which ads go live |
 | Save leads, create tasks, write the report | Contact any company |
+
+## €0 for the tools inside the engine
+
+I used only free plans and free software for the engine. That forced me to design it so that it wastes nothing.
+
+| The limit | How the engine saves |
+|---|---|
+| Free searches are limited | It shows the cost before a run, stops after 15 companies in a quick run, and never checks the same company twice |
+| Free AI use is limited | One request reads several companies at once. Fixed texts are used where no AI is needed |
+| Minutes of the voice agent are limited | A call ends after 8 minutes at the latest |
+| Video tools cost money | The Ad Studio makes the videos with code, so a new one costs nothing |
+
+For real volume, I plan about €80 in the first month.
 
 ## What went wrong, and what I changed
 
