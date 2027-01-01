@@ -54,6 +54,7 @@ Turns a city into a ranked list of companies.
 - Finds company names, then checks size, industry, address, lunch situation and one contact person
 - Looks for buying signals, such as hiring, a new office or growth
 - Shows the points for every score, and a source for the facts
+- The tab "How it works" explains every rule and every calculation with a real example
 - Says "unknown" when no source gives an answer. Estimates are marked and never reach the top 10
 
 **Test:** 242 companies checked in Nuremberg, 52 fit the ideal customer. A quick run for Hamburg with a finance persona needed only two changed settings and no change in the code.

@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 23 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 25 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -920,6 +920,347 @@ const HEAD_HELP = {
     'Good case': 'If the rates are better than we hope',
   },
 };
+/* ---------- The tab "How it works": every rule with a real example, and what is in each tab ----------
+ * The numbers come from "Settings" and from the best company, so the text stays true after a change. */
+const GUIDE = 'How it works';
+function guide_(s) {
+  const P = s.points,
+    n1 = (v) => String(Math.round(Number(v) * 10) / 10),
+    money = (v) => '€' + String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ','),
+    pc = (v) => Math.round(v * 100) + '%',
+    S = (k) => Number(setting_(k, AD_SETTINGS.filter((x) => x[0] === k)[0][1]));
+  const comp = read_(T.comp).filter((r) => r.City === s.city),
+    fit = comp.filter((r) => r.Fit === 'Yes'),
+    best = comp.filter((r) => r['Top 10'] === 'Yes').sort((a, b) => a.Rank - b.Rank)[0],
+    est = fit.filter((r) => /^ESTIMATE/.test(r['People: basis'])),
+    e1 = est.filter((r) => /from \d+ in all/.test(r['People shown']))[0],
+    city = ALSO[s.city] || s.city,
+    no = (re) => comp.filter((r) => re.test(r.Fit)).length,
+    hand = read_(T.hand).filter((h) => h.Company).length;
+  const ex = best ? best.Company + ': ' : '',
+    part = (k) => n1(best[k]),
+    rows = [],
+    head = (a, b, c, d) => rows.push(['H', a, b, c, d]),
+    add = (a, b, c, d) => rows.push(['', a, b, c || '', d || '']);
+  rows.push(['T', 'HOW IT WORKS', '', '', '']);
+  rows.push([
+    '',
+    'First: how the engine decides. Below: what is in each tab. What is my next step? That is in the start screen.',
+    '',
+    '',
+    '',
+  ]);
+  head('1. FIND COMPANIES', 'How it works', 'Example', 'Where to change it');
+  add(
+    'Where do the companies come from?',
+    'The engine searches Google, company profiles and public job ads. It reads the public pages and takes a fact only if the words are really in the source.',
+    comp.length + ' companies checked in ' + city,
+    'Settings: Industries',
+  );
+  add(
+    'Which companies fit?',
+    'The right type of company, at least ' +
+      s.min +
+      ' people at this location, and not more than ' +
+      s.radius +
+      ' km from the city centre in a straight line. No own canteen.',
+    fit.length +
+      ' fit. ' +
+      no(/^No: wrong/) +
+      ' wrong type, ' +
+      no(/^No: too small/) +
+      ' too small, ' +
+      no(/^No: too far/) +
+      ' too far away, ' +
+      no(/^Check: size/) +
+      ' size unknown',
+    'Settings: Minimum people, Radius km',
+  );
+  add(
+    'How many people work here?',
+    '1. A number for this location. 2. The total, if there is only one office. 3. Head office here and more offices in Germany: the total x ' +
+      s.share +
+      ', marked as ESTIMATE. 4. Head office here and nothing known about other offices: the total, if it is not more than 250. 5. Nothing clear: unknown, and the company does not count as fitting.',
+    e1 ? e1.Company + ': ' + e1['People shown'] : est.length + ' estimates in the list',
+    'Settings: Head office share. Or write the real number in "Hand checks"',
+  );
+  add(
+    'How is the score made?',
+    'Size ' +
+      P.people +
+      ' + lunch ' +
+      P.lunch +
+      ' + buying signals ' +
+      P.signals +
+      ' + neighbours ' +
+      P.neighbours +
+      ' + contact ' +
+      P.contact +
+      ' = ' +
+      (P.people + P.lunch + P.signals + P.neighbours + P.contact) +
+      ' points. Shift work: ' +
+      P.shift +
+      '.',
+    best
+      ? ex +
+          part('P people') +
+          ' + ' +
+          part('P lunch') +
+          ' + ' +
+          part('P signals') +
+          ' + ' +
+          part('P neighbours') +
+          ' + ' +
+          part('P contact') +
+          (Number(best['P shift']) ? ' - ' + n1(Math.abs(best['P shift'])) : '') +
+          ' = ' +
+          n1(best.Score)
+      : '',
+    'Settings: Points',
+  );
+  add(
+    'Points for size',
+    '80 to 500 people: all points. 50 to 79, or more than 500: 72%. Unknown: 20%. A range is scored with its lowest number.',
+    best ? ex + best['People shown'] + ' people = ' + part('P people') + ' of ' + P.people : '',
+    'Settings: Points: people',
+  );
+  add(
+    'Points for lunch',
+    'No canteen: all points, or 60% if 3 or more lunch places are within ' +
+      s.metres +
+      ' metres. Shared canteen: 60%. Own canteen: 0. Unknown: 20%, or 40% if fewer than 3 lunch places are near.',
+    best ? ex + best['Lunch situation'] + ' = ' + part('P lunch') + ' of ' + P.lunch : '',
+    'Settings: Points: lunch, Lunch places',
+  );
+  add(
+    'Points for buying signals',
+    'Two signals, half of the points each. Up to 6 months old: all. 6 to 12 months: half. Older or without a date: 0. Signals are hiring, growth, a new office or an office move.',
+    best ? ex + part('P signals') + ' of ' + P.signals : '',
+    'Settings: Points: signals',
+  );
+  add(
+    'Points for neighbours',
+    'Other fitting companies within 300 metres, because one delivery can serve several. 1: a third, 2: two thirds, 3 or more: all points. Half of that if the company is more than 10 km from the city centre, because the way is longer.',
+    best ? ex + best.Neighbours + ' neighbours = ' + part('P neighbours') + ' of ' + P.neighbours : '',
+    'Settings: Points: neighbours',
+  );
+  add(
+    'Points for the contact',
+    'The right person for the persona: all points. Managing director: 60%. Another role: 40%.',
+    best ? ex + best['Contact role'] + ' = ' + part('P contact') + ' of ' + P.contact : '',
+    'Start screen: 1 Choose',
+  );
+  add(
+    'Who gets into the top 10?',
+    'The highest scores that also have all of this: a size that is not an estimate, a contact, mostly office work, and a signal from the last 12 months.',
+    'A high score alone is not enough',
+    'Not in the settings, this is a fixed rule',
+  );
+  add(
+    'What if the engine is wrong?',
+    'A person writes the right fact in "Hand checks", with a link as proof. It always has priority.',
+    hand + ' companies were checked by hand',
+    'Tab "Hand checks"',
+  );
+  head('2. CONTACT COMPANIES', 'How it works', 'Example', 'Where to change it');
+  add(
+    'What is the first step?',
+    'A letter with a QR code, because advertising emails need consent in Germany (UWG, section 7). Whoever agrees on the web page can get emails or the AI call.',
+    'Code L01 in "Sign-ups" = came from the letter',
+    '',
+  );
+  add(
+    'How are the messages written?',
+    'Five steps: day 1, 3, 6, 10 and 15. The first sentence uses one real fact, in this order: meal vouchers, growth or a new office, people go out for lunch, a shared canteen, hiring.',
+    'The fact and its source are in the column "Why"',
+    'Start screen: 3 Contact > Change text',
+  );
+  add(
+    'How is the cost example in the message made?',
+    'People x 25% x 13 office days x €3.10. 25% and three days a week are our assumptions.',
+    best
+      ? ex +
+          (() => {
+            const z = costSize_(best);
+            return z.en + ' = ' + z.costEn + ' a month';
+          })()
+      : '80 people = €806 a month',
+    '',
+  );
+  add(
+    'What does the check stop?',
+    'Free offers, "tax-free", guarantees, invented customers, hidden fees, unknown numbers and wrong links. Such a message is marked "Please edit".',
+    '',
+    '',
+  );
+  add(
+    'When does the AI call?',
+    'Only if the person ticked the box. It says that it is an AI, answers doubts and offers a demo. In this demo, the customer was played by me.',
+    'Result: "Demo requested". A person confirms the date',
+    'Settings: Voice',
+  );
+  head('3. ATTRACT COMPANIES', 'How it works', 'Example', 'Where to change it');
+  add(
+    'How is an ad made?',
+    'A brief goes in: persona, format, idea and headline. The AI writes more ideas than needed. The engine keeps the best ones, each with another picture if possible.',
+    '',
+    'Start screen: 4 Attract > Write new ads',
+  );
+  add(
+    'What does the quality check reject?',
+    '"Tax-free", free offers, guarantees, discounts, hidden service fee, local customers we do not have, things that look like a review, a start date, hot food, unknown numbers.',
+    'Type "No extra costs" in the Ad Studio. It turns red',
+    '',
+  );
+  add(
+    'When does an ad idea win or stop?',
+    'Round 1: every idea gets ' +
+      money(S('Ad round 1: € per angle')) +
+      '. The ' +
+      S('Ad round 1: angles that stay') +
+      ' with the cheapest clicks go on, the others stop. Round 2: after ' +
+      money(S('Ad round 2: € per angle')) +
+      ', only forms count. Up to ' +
+      money(S('Ad: highest cost per form €')) +
+      ' per form is a winner.',
+    '€125 for 5 forms = €25 per form = winner',
+    'Settings: Ad round',
+  );
+  head('4. LEADS AND NUMBERS', 'How it works', 'Example', 'Where to change it');
+  add(
+    'How does the web page calculate the cost?',
+    'People x percentage that joins x office days a month x company share. Office days a month = days a week x 52 / 12, at most 15, because the tax rule allows 15 meals.',
+    '80 x 25% x 13 x €3.10 = €806',
+    'The visitor changes it on the page',
+  );
+  add(
+    'How good is a lead?',
+    'Up to 100 points: size 30, office days 20, lunch today 20, role 15, consent 15. From 70 points, with at least 50 people and 2 office days, the task gets high priority.',
+    'The reasons are in "Tasks", column "Why"',
+    '',
+  );
+  add(
+    'Why does the plan say €270 per lead?',
+    'All costs for 30 days divided by the qualified leads in the middle case.',
+    '€5,420 / 20 = about €270',
+    'Tab "Numbers"',
+  );
+  add(
+    'What does only a person do?',
+    'Approve messages, start an AI call, decide which ads go live, confirm a demo, and correct the engine.',
+    'Nothing was sent to any company',
+    '',
+  );
+  head('5. WHAT IS IN EACH TAB', 'What you find here', 'Important columns', 'When you need it');
+  const at = rows.length,
+    tabs = [
+      [T.over, 'The result in short, and how to start', 'None', 'You open this sheet for the first time'],
+      [
+        T.top,
+        'The ten best companies with all reasons and sources',
+        'Score, Why it is in the top 10, Contact',
+        'You want to know whom to contact first',
+      ],
+      [
+        T.comp,
+        'All checked companies, also those that do not fit',
+        'Score, Fit, Top 10, People: basis',
+        'You ask: why is this company in or out?',
+      ],
+      [
+        'Drafts',
+        'The five messages for each company, and the email after the call',
+        'Status, Why, In English',
+        'Before you approve something',
+      ],
+      ['Calls', 'The AI calls with summary and transcript', 'Status, Next step, Objections', 'After a call'],
+      ['Ads', 'All ad texts in German and English', 'Use, Check, Made from', 'You want to see the exact words of an ad'],
+      [
+        'Ad results',
+        'Which ad ideas work. The numbers marked "Example" are invented',
+        'Numbers, Decision, Reason',
+        'You decide where the money goes',
+      ],
+      ['Sign-ups', 'Everybody who filled in the form on the web page', 'Score, Ad, Call status', 'A new lead arrives'],
+      ['Tasks', 'What sales has to do, and until when', 'Priority, Due, Status', 'Every morning'],
+      ['Report', 'Leads, meetings and euros of the last 7 days', 'Last 7 days, In total', 'Once a week'],
+      [
+        'Numbers',
+        'The plan: budget, leads and cost in a bad, middle and good case',
+        'Middle case',
+        'You want to change an assumption',
+      ],
+      [T.set, 'All rules and limits', 'Value', 'You want to change a rule, a city or an industry'],
+      [
+        T.hand,
+        'Corrections by a person. They always have priority',
+        'People here, Remove, Contact',
+        'You know better than the engine',
+      ],
+    ];
+  tabs.forEach((x) => add(x[0], x[1], x[2], x[3]));
+  add(
+    'Hidden tabs',
+    'Cities, Candidates, Job ads, Map data, Source test, Log and Backup. The engine needs them, you do not.',
+    '',
+    'Menu: Growth Engine > Set up > Show all tabs',
+  );
+  const t = tab_(GUIDE);
+  t.clearContents();
+  t.getRange(1, 1, rows.length, 4).setValues(
+    rows.map((r) =>
+      r.slice(1).map((v) => {
+        const x = String(v);
+        return /^[=+@]/.test(x) ? "'" + x : x;
+      }),
+    ),
+  );
+  const ss = book_();
+  tabs.forEach((x, i) => {
+    try {
+      const g = ss.getSheetByName(x[0]);
+      if (g)
+        t.getRange(at + i + 1, 1, 1, 1).setRichTextValue(
+          SpreadsheetApp.newRichTextValue()
+            .setText(x[0])
+            .setLinkUrl('#gid=' + g.getSheetId())
+            .build(),
+        );
+    } catch (e) {
+      /* the name without a link */
+    }
+  });
+  try {
+    const all = t.getRange(1, 1, rows.length, 4);
+    all
+      .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP)
+      .setVerticalAlignment('top')
+      .setFontSize(11)
+      .setFontWeight('normal')
+      .setBackground(null)
+      .setFontColor('#222222');
+    [250, 560, 380, 290].forEach((w, i) => t.setColumnWidth(i + 1, w));
+    t.setHiddenGridlines(true);
+    t.getRange(3, 1, rows.length - 2, 1).setFontWeight('bold');
+    t.getRange(2, 1, 1, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);
+    rows.forEach((r, i) => {
+      if (r[0] === 'T')
+        t.getRange(i + 1, 1, 1, 4)
+          .setBackground('#00472F')
+          .setFontColor('#FFFFFF')
+          .setFontWeight('bold')
+          .setFontSize(16);
+      if (r[0] === 'H')
+        t.getRange(i + 1, 1, 1, 4)
+          .setBackground('#FFABD2')
+          .setFontColor('#00352A')
+          .setFontWeight('bold');
+    });
+  } catch (e) {
+    /* only the design */
+  }
+}
+
 /** Only texts and colours. No company, score or message changes here. */
 function polish_(s) {
   try {
@@ -969,6 +1310,7 @@ function polish_(s) {
         if (want && old !== want && old.split(',')[0] === want.split(',')[0]) d.getRange(i + 1, b + 1, 1, 1).setValues([[want]]);
       }
     }
+    guide_(s);
     tabs_();
   } catch (e) {
     log_('The explanations could not be updated: ' + e);
@@ -2325,6 +2667,7 @@ function overview_(s, mine) {
       'It runs only in my account, because it uses my keys. You can see it in the demo video. If you would like to click yourself, just tell me, and I will give you your own copy.',
     ],
     ['What can I look at?', 'Green tabs: companies. Pink: messages and calls. Yellow: ads. Blue: leads, report and numbers.'],
+    ['How does it work?', 'Every rule and every calculation is in the tab "How it works".'],
     ['Try it yourself: web page', PAGE + '?lang=en'],
     ['Try it yourself: Ad Studio', STUDIO],
     ['', ''],
@@ -2485,6 +2828,7 @@ function tabs_() {
   let i = 0;
   [
     [T.over, find],
+    [GUIDE, find],
     [T.top, find],
     [T.comp, find],
     ['Drafts', contact],
@@ -5695,7 +6039,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 23 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 25 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */
