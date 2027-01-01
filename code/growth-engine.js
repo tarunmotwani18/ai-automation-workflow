@@ -1,6 +1,6 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 18 (30 December 2026). Case study demo by Tarun Motwani.
- * One script for the whole system. It replaces the four older files (Code, Signups, Voice, Messages).
+ * BELLA&BONA GROWTH ENGINE, version 19 (1 January 2027). Case study demo by Tarun Motwani.
+ * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
  *   PART 2  Sign-ups        receives the form of the web page, creates the task and the follow-up
@@ -8,8 +8,9 @@
  *   PART 4  Messages        writes the emails and LinkedIn messages as drafts
  *   PART 5  Ads             writes and checks ads, opens the Ad Studio, judges the results
  *
- * SETUP: replace everything in "Code" with this > delete the other script files > save > choose "setUpEverything" > Run >
- * reload the sheet. The web app needs Deploy > Manage deployments > Edit > New version > Deploy.
+ * SETUP: paste this into the script file "Code". Add a second script file called "Screen" with the code of the start screen
+ * and do not delete it. Save > choose "setUpEverything" > Run > reload the sheet.
+ * The web form needs its own web app: Deploy > Manage deployments > Edit > New version > Deploy.
  * One setting for all parts: "City". Nothing is ever sent to a company. Keys are saved in the Google account, not here.
  */
 
@@ -3651,7 +3652,7 @@ function dropRow_(name, col, id) {
  * PART 4: MESSAGES (Build 2)
  * ===================================================================================== */
 
-const PAGE = 'https://tarunmotwani18.github.io/lunch-proposal/';
+const PAGE = 'https://tarunmotwani18.github.io/ai-automation-workflow/';
 const STEPS = [
   ['Email', 'Step 1 of 5, day 1', 115],
   ['LinkedIn', 'Step 2 of 5, day 3: request to connect', 50],
@@ -4405,8 +4406,9 @@ function adSums_(a) {
               .replace(',', '.'),
           ) || 0,
       ),
-    all = v[0] * Math.round(((v[1] || 0) * 52) / 12),
-    meals = Math.round((all * (v[2] || 0)) / 100);
+    days = Math.round(((v[1] || 0) * 52) / 12),
+    all = v[0] * days,
+    meals = Math.round((v[0] * Math.min(days, 15) * (v[2] || 0)) / 100); // at most 15 subsidised meals per person a month
   return { p: v[0], all: all, meals: meals, none: all - meals, cost: meals * (v[3] || 0) };
 }
 
@@ -5231,7 +5233,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 18 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 19 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */

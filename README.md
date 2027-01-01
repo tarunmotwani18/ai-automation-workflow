@@ -3,13 +3,13 @@
 **One Google Sheet that finds companies, writes the outreach, makes the ads and catches the leads.**
 Type a city, choose who you want to talk to, and the same engine works again without a change in the code.
 
-[![The lead magnet on a computer and a phone](preview.jpg)](https://tarunmotwani18.github.io/lunch-proposal/?lang=en)
+[![The lead magnet on a computer and a phone](preview.jpg)](https://tarunmotwani18.github.io/ai-automation-workflow/?lang=en)
 
-### [Open the live page](https://tarunmotwani18.github.io/lunch-proposal/?lang=en) · [Open the Ad Studio](https://tarunmotwani18.github.io/lunch-proposal/studio.html) · [Read the code](code/growth-engine.js)
+### [Open the live page](https://tarunmotwani18.github.io/ai-automation-workflow/?lang=en) · [Open the Ad Studio](https://tarunmotwani18.github.io/ai-automation-workflow/studio.html) · [Read the code](code/growth-engine.js)
 
 | 242 | 52 | 35 | 2 |
 |:---:|:---:|:---:|:---:|
-| companies checked | fit the ideal customer | ads with 18 different ideas | cities tested, without a change in the code |
+| companies checked | fit the ideal customer | ads with 18 different ideas | cities tested, the second one in a quick run |
 
 > Case study demo by Tarun Motwani. This is not an official Bella&Bona project. No company was contacted and no ad was published.
 
@@ -25,9 +25,9 @@ Five steps, from choosing a city to following up a lead. New users don't have to
 
 ## How it fits together
 
-**There are two ways to a customer. Both lead to the same web page, and from there to a booked demo.**
+**There are two ways to a customer. Both lead to the same web page, and from there to a demo.**
 
-![Way 1: the engine finds companies, writes five messages, and a person approves them. Way 2: the engine writes ads, checks them for false claims, and creates images and videos. Both link to the same web page, which shows the cost and writes a proposal. If the person agreed, an AI calls. The goal is a booked demo.](images/how-it-works.jpg)
+![Way 1: the engine finds companies, writes five messages, and a person approves them. Way 2: the engine writes ads, checks them for false claims, and creates images and videos. Both link to the same web page, which shows the cost and writes a proposal. If the person agreed, an AI calls. The goal is a demo request, and a person confirms the date.](images/how-it-works.jpg)
 
 <details>
 <summary><b>The same steps as a table: what goes in, what comes out</b></summary>
@@ -56,14 +56,14 @@ Turns a city into a ranked list of companies.
 - Shows the points for every score, and a source for the facts
 - Says "unknown" when no source gives an answer. Estimates are marked and never reach the top 10
 
-**Test:** 242 companies checked in Nuremberg, 52 fit the ideal customer. A second run for Hamburg with a finance persona needed two changed cells.
+**Test:** 242 companies checked in Nuremberg, 52 fit the ideal customer. A quick run for Hamburg with a finance persona needed only two changed settings and no change in the code.
 
 ### 2. Outreach engine
 
 - Writes five messages in 15 days for each of the top 10 companies: three emails and two for LinkedIn
-- An AI voice agent runs a simulated qualification call. It says that it is an AI, answers objections and books a demo
+- An AI voice agent runs a simulated qualification call. It says that it is an AI, answers objections and arranges a demo. A person confirms the date
 - The result goes back to the sheet: status, summary and next step
-- **Nothing leaves without a click from a person.** "Approve" works only after every message was opened
+- **No outreach message leaves without a click from a person.** "Approve" works only after every message was opened
 
 ![Messages can be approved only after they were opened](images/approve-messages.jpg)
 
@@ -95,21 +95,23 @@ An office manager answers a few questions and gets the monthly cost and a finish
 - Saves the lead, gives it a score and creates a task for sales
 - Knows which ad the visitor came from
 - Separate, optional consent for emails and for an AI call
+- The follow-up email is the only automatic one, and only if the person agreed. In this demo, it goes only to test addresses
 
-**Try it:** open the page, use a made-up company and tick the email box. In this demo, real emails go only to test addresses.
+**Try it** with a made-up company. It creates a real row in the demo sheet.
 
 ## What runs automatically, and what doesn't
 
 | Automatic | Only with a person |
 |---|---|
 | Find, check and score companies | Approve every message |
-| Write drafts in German and English | Start an AI call |
+| Write drafts in German and English | Start an AI call, and only if the lead agreed |
 | Check ads for false claims | Decide which ads go live |
-| Save leads, create tasks, write the report | Contact any company |
+| Save leads, create tasks, write the report | Send outreach to a company |
+| Send the follow-up email, if the person agreed | Confirm the date of a demo |
 
-## €0 for the tools inside the engine
+## €0 so far for the tools inside the engine
 
-I used only free plans and free software for the engine. That forced me to design it so that it wastes nothing.
+I built and tested the engine with free plans and free software. That forced me to design it so that it wastes nothing.
 
 | The limit | How the engine saves |
 |---|---|
@@ -118,7 +120,7 @@ I used only free plans and free software for the engine. That forced me to desig
 | Minutes of the voice agent are limited | A call ends after 8 minutes at the latest |
 | Video tools cost money | The Ad Studio makes the videos with code, so a new one costs nothing |
 
-For real volume, I plan about €80 in the first month.
+Free plans have limits. For real volume, I plan about €80 in the first month.
 
 ## What went wrong, and what I changed
 
@@ -141,10 +143,12 @@ For real volume, I plan about €80 in the first month.
 
 | Part | Tools |
 |---|---|
-| Engine | Google Sheets, Google Apps Script, Gemini API, Serper.dev, OpenStreetMap data |
+| Engine | Google Sheets, Google Apps Script, Gemini API, Serper.dev, OpenStreetMap data, a [public list of job ads](https://github.com/ashishtiwari03/work-in-germany) |
 | Voice agent | Vapi |
 | Page and Ad Studio | HTML, JavaScript, three.js, Blender, GitHub Pages |
 | Building and checking | Claude, Gemini, Muse |
+
+All of these were really used. Ad accounts, a mail service and a CRM are only part of the plan.
 
 ## What is in this project
 
@@ -160,10 +164,10 @@ For real volume, I plan about €80 in the first month.
 The company list, the contacts and the call recording are **not** here, because they contain data about real people.
 
 <details>
-<summary><b>Run the engine yourself</b></summary>
+<summary><b>Run the engine yourself (needs your own keys and some set-up)</b></summary>
 
 1. Create an empty Google Sheet and open **Extensions > Apps Script**.
-2. Paste `code/growth-engine.js` into the file `Code`. Add a second script file called `Screen` and paste `code/start-screen.js`.
+2. Paste `code/growth-engine.js` into the file `Code`. Add a second script file called `Screen` (type: Script, not HTML) and paste `code/start-screen.js`.
 3. Choose `setUpEverything` and click **Run**. Reload the sheet.
 4. Use the menu **Growth Engine > Set up > Save my keys**. You need your own keys for Serper.dev and Gemini.
 5. Click **Growth Engine > Open the start screen** and begin with step 1.
