@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 20 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 21 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -225,6 +225,8 @@ const ACTIVE = { München: ['München', 'Munich'], Berlin: ['Berlin', 'Berlin'] 
 ].forEach((c) => {
   ACTIVE[c] = ['NRW', 'North Rhine-Westphalia'];
 });
+/* Only the start in Nuremberg is planned. For any other city, no text may invent a plan. */
+const PLANNED = 'Nürnberg';
 function city_(x) {
   const c = String(x || '').trim();
   return CITY_NAMES[c.toLowerCase()] || (c ? c[0].toUpperCase() + c.slice(1) : '');
@@ -3331,9 +3333,13 @@ function script_(x, s, de) {
       ? '"We already deliver in ' +
         active[1] +
         '. I cannot name companies in this call, but a colleague can send you references." Never name a company.'
-      : '"Honestly, none yet. We are planning to start in ' +
-        city +
-        ', so you would be one of the first. In Munich, Berlin and North Rhine-Westphalia, more than three hundred companies already order with us." Never answer this question with "I do not know".',
+      : s.city !== PLANNED
+        ? '"I do not know of any there. A colleague can tell you if we can deliver in ' +
+          city +
+          '. In Munich, Berlin and North Rhine-Westphalia, more than three hundred companies already order with us."'
+        : '"Honestly, none yet. We are planning to start in ' +
+          city +
+          ', so you would be one of the first. In Munich, Berlin and North Rhine-Westphalia, more than three hundred companies already order with us." Never answer this question with "I do not know".',
     'IF THEY ASK WHAT ELSE THEY SHOULD KNOW',
     'Tell them one or two things that fit them and that you have not said yet: the menu changes every week, you only pay for meals that people order, or the food comes in reusable packaging.',
     '',
@@ -3345,7 +3351,12 @@ function script_(x, s, de) {
     '- Never say or suggest that you are human. If they ask, say you are an AI.',
     active
       ? '- Never name customers. You may say that Bella and Bona already delivers in ' + active[1] + '.'
-      : '- Never claim customers in ' + city + '. The start there is planned, and there is no date yet.',
+      : '- Never claim customers in ' +
+        city +
+        '.' +
+        (s.city === PLANNED
+          ? ' The start there is planned, and there is no date yet.'
+          : ' Never say that a start there is planned. A colleague will check if delivery is possible.'),
     '- Never invent customers, reviews, numbers, discounts, delivery times, minimum orders or contract terms. If you do not know something, say that a colleague will answer it by email.',
     '- Never promise a free tasting in ' + city + '. You may note their interest in one.',
     '- Never say that something is "tax-free" without the condition above.',
@@ -3537,7 +3548,9 @@ function followUp_(x, v) {
           ' a month\n- A dish costs between €7.90 and €10.40\n\n' +
           (here
             ? 'We already deliver in ' + here[1] + '.'
-            : 'The start in ' + (ALSO[place] || place) + ' is planned, but there is no date yet.') +
+            : place === PLANNED
+              ? 'The start in ' + (ALSO[place] || place) + ' is planned, but there is no date yet.'
+              : 'A colleague will check if we can deliver in ' + (ALSO[place] || place) + '.') +
           ' Please check the tax side with your tax adviser.\n\nBest regards\nBella&Bona (case study demo, not a real message)',
       }
     : {
@@ -3564,7 +3577,9 @@ function followUp_(x, v) {
           ' € im Monat\n- Ein Gericht kostet zwischen 7,90 € und 10,40 €\n\n' +
           (here
             ? 'In ' + here[0] + ' liefern wir schon.'
-            : 'Der Start in ' + place + ' ist geplant, ein Termin steht noch nicht fest.') +
+            : place === PLANNED
+              ? 'Der Start in ' + place + ' ist geplant, ein Termin steht noch nicht fest.'
+              : 'Ob wir in ' + place + ' liefern können, prüft eine Kollegin oder ein Kollege.') +
           ' Bitte klären Sie die Steuerfragen mit Ihrer Steuerberatung.\n\nViele Grüße\nBella&Bona (Demo für eine Fallstudie, keine echte Nachricht)',
       };
 }
@@ -4045,8 +4060,12 @@ function messages_(w) {
         w.open[0] +
         '\n\nWir sind Bella&Bona und liefern frisches Mittagessen ins Büro. Alle bestellen selbst in der App aus etwa 25 Gerichten pro Woche. ' +
         a.offer[0] +
-        '\n\nIn München, Berlin und NRW bestellen schon mehr als 300 Firmen bei uns. ' +
-        (on ? 'In ' + on[0] + ' sind wir also schon aktiv.' : 'In ' + city + ' planen wir gerade den Start.') +
+        '\n\nIn München, Berlin und NRW bestellen schon mehr als 300 Firmen bei uns.' +
+        (on
+          ? ' In ' + on[0] + ' sind wir also schon aktiv.'
+          : city === PLANNED
+            ? ' In ' + city + ' planen wir gerade den Start.'
+            : '') +
         '\n\nWäre das für ' +
         w.co +
         ' interessant?' +
@@ -4056,8 +4075,12 @@ function messages_(w) {
         w.open[1] +
         '\n\nWe are Bella&Bona and deliver fresh lunch to offices. Everyone orders for themselves in the app, from about 25 dishes a week. ' +
         a.offer[1] +
-        '\n\nIn Munich, Berlin and NRW, more than 300 companies already order with us. ' +
-        (on ? 'So we are already active in ' + on[1] + '.' : 'We are planning our start in ' + cityEn + '.') +
+        '\n\nIn Munich, Berlin and NRW, more than 300 companies already order with us.' +
+        (on
+          ? ' So we are already active in ' + on[1] + '.'
+          : city === PLANNED
+            ? ' We are planning our start in ' + cityEn + '.'
+            : '') +
         '\n\nWould this be interesting for ' +
         w.co +
         '?' +
@@ -4072,7 +4095,9 @@ function messages_(w) {
         ', ich arbeite für Bella&Bona' +
         (on
           ? ', und wir liefern in ' + on[0] + ' frisches Mittagessen in Büros'
-          : ' und bereite unseren Start in ' + city + ' vor') +
+          : city === PLANNED
+            ? ' und bereite unseren Start in ' + city + ' vor'
+            : ' und suche Büros in ' + city + ', die sich frisches Mittagessen wünschen') +
         '. Mich interessiert, ' +
         i[1] +
         '. Darf ich mich mit Ihnen vernetzen?',
@@ -4080,7 +4105,11 @@ function messages_(w) {
         'Hello ' +
         who +
         ', I work for Bella&Bona' +
-        (on ? ', and we deliver fresh lunch to offices in ' + on[1] : ' and I am preparing our start in ' + cityEn) +
+        (on
+          ? ', and we deliver fresh lunch to offices in ' + on[1]
+          : city === PLANNED
+            ? ' and I am preparing our start in ' + cityEn
+            : ' and I am looking for offices in ' + cityEn + ' that would like fresh lunch') +
         '. I am interested in ' +
         i[2] +
         '. May I connect with you?',
@@ -4111,17 +4140,19 @@ function messages_(w) {
         who +
         ', ' +
         a.ask[0] +
-        ' Ich frage, weil wir gerade unser Angebot für ' +
-        city +
-        ' planen. Eine kurze Antwort hilft mir schon sehr.',
+        (city === PLANNED
+          ? ' Ich frage, weil wir gerade unser Angebot für ' + city + ' planen.'
+          : ' Ich frage, weil mich interessiert, wie Büros in ' + city + ' das Mittagessen organisieren.') +
+        ' Eine kurze Antwort hilft mir schon sehr.',
       en:
         'Hello ' +
         who +
         ', ' +
         a.ask[1] +
-        ' I am asking because we are planning our offer for ' +
-        cityEn +
-        '. Even a short answer helps me a lot.',
+        (city === PLANNED
+          ? ' I am asking because we are planning our offer for ' + cityEn + '.'
+          : ' I am asking because I would like to know how offices in ' + cityEn + ' organise lunch.') +
+        ' Even a short answer helps me a lot.',
     },
     {
       subject: 'Letzte kurze Nachricht zum Mittagessen',
@@ -5241,7 +5272,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 20 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 21 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */

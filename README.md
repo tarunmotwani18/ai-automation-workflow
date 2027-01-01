@@ -133,7 +133,7 @@ Free plans have limits. For real volume, I plan about €80 in the first month.
 
 ## Built with care
 
-- **Consent first.** Under German law (UWG §7), advertising emails need consent, also between companies. Drafts stay drafts until the person has agreed.
+- **Consent first.** Under German law (UWG §7), advertising emails need consent, also between companies. So the first contact is a [letter with a QR code](docs/sample-letter.pdf). Emails stay drafts until the person has agreed on the web page.
 - **No invented proof.** No made-up customers, reviews or savings. The numbers in the ad test are marked as examples.
 - **No keys in the code.** They are stored in the owner's Google account.
 - **No cookies and no analytics** on the page.
@@ -159,6 +159,7 @@ All of these were really used. Ad accounts, a mail service and a CRM are only pa
 | [`code/growth-engine.js`](code/growth-engine.js) | The engine: Google Apps Script behind the sheet |
 | [`code/start-screen`](code/start-screen) | The start screen in readable form: `server.js` for the logic, `window.html` for the design |
 | [`code/start-screen.js`](code/start-screen.js) | The same start screen as one file with pictures and fonts, ready to paste |
+| [`docs/sample-letter.pdf`](docs/sample-letter.pdf) | The first letter to a company, in German and English. Its code L01 shows which leads came from a letter |
 | [`images`](images) | Pictures for this page |
 
 The company list, the contacts and the call recording are **not** here, because they contain data about real people.
