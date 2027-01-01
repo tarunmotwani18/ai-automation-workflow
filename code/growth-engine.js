@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 19 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 20 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -3664,6 +3664,10 @@ const ENGLISH = 'In English';
 const MESSAGE_LANGUAGE = ['Message language', 'German', 'German or English, for the emails and LinkedIn messages'];
 const LAW = 'In Germany, send only after the person has agreed (UWG, section 7).';
 const FORBIDDEN = [
+  [
+    /\b(ohne|keine?[nr]?|null|zero)\s+([\wäöüß]+\s+)?(aufschl[aä]g|aufpreis|zusatzkosten|zusätzlichen? kosten|extrakosten|mehrkosten|nebenkosten|zuschl[aä]g|[\wäöüß]*gebühr|versteckte)|\b(no|without|zero|not any)\s+(\w+\s+)?(mark-?ups?|extra (cost|charge|fee)s?|extras\b|additional (cost|charge|fee)s?|hidden|surcharges?|(service )?fees?\b|add-?ons?)|nothing extra|alles (inklusive|inbegriffen|drin)|all[- ]inclusive|all[- ]in[- ]pr|everything (is )?included|one price for everything|ein preis für alles|komplettpreis|all you pay|mehr zahlen sie nicht/i,
+    'hides the service fee',
+  ],
   [/kostenlos|gratis|\bfree\b|geschenkt/i, 'promises something free'],
   [/steuerfrei|tax-free/i, 'says "tax-free"'],
   [/kunden in (nürnberg|fürth|erlangen|schwabach|hamburg)|customers in (nuremberg|hamburg)/i, 'claims local customers'],
@@ -4322,6 +4326,10 @@ const AD_DESIGNS = {
 };
 
 const AD_RULES = [
+  [
+    /\b(ohne|keine?[nr]?|null|zero)\s+([\wäöüß]+\s+)?(aufschl[aä]g|aufpreis|zusatzkosten|zusätzlichen? kosten|extrakosten|mehrkosten|nebenkosten|zuschl[aä]g|[\wäöüß]*gebühr|versteckte)|\b(no|without|zero|not any)\s+(\w+\s+)?(mark-?ups?|extra (cost|charge|fee)s?|extras\b|additional (cost|charge|fee)s?|hidden|surcharges?|(service )?fees?\b|add-?ons?)|nothing extra|alles (inklusive|inbegriffen|drin)|all[- ]inclusive|all[- ]in[- ]pr|everything (is )?included|one price for everything|ein preis für alles|komplettpreis|all you pay|mehr zahlen sie nicht/i,
+    'Hides the service fee',
+  ],
   [/steuerfrei|tax[- ]free/i, 'Says "tax-free"'],
   [/kostenlos|gratis|geschenkt|\bfree\b|umsonst/i, 'Promises something free'],
   [/garantier|guarantee/i, 'Gives a guarantee'],
@@ -4618,7 +4626,7 @@ function makeAds_(n, brief, from, avoid) {
     brief +
     '\nWrite ' +
     (n + 4) +
-    ' ads. Each ad needs a clearly different idea and a different design.\n\nHOW TO FIND A GOOD IDEA\n1. Think of ONE thing that everybody at work knows: a calendar, a road sign, a receipt, a dating app, a museum label, a weather forecast.\n2. Let our lunch bowl do something unexpected there. The food is the hero.\n3. The hook is what a dry, clever colleague would say. At most 6 words. The picture and the hook need each other.\nTest: Would somebody send this to a colleague? Could another company use the same sentence? If yes to the second question, write a new one.\n\nOUR BEST ADS, for the level and not to copy\n- award: Employee of the Month is the bowl. Hook: Never late. Never in a bad mood.\n- match: a dating profile of the bowl that is looking for something serious with your whole team. Hook: It is a match.\n- pricetag: Hook: No small print. Second sentence: Okay, one line: there is a small service fee.\n- bowlchart: avocado is a long-term investment, rice is fixed costs. Hook: Finally, a chart everyone understands.\n- museum: the bowl on a pedestal. Hook: Almost too beautiful to eat.\n\nTOO WEAK, never write like this: Hidden costs at lunch? / Budget planning without surprises / Are you still discussing or already eating? These are phrases or questions that any company could use. Also avoid: transparent, efficient, simple, smart, discover, never again.\n\nNo insider jokes. The humour is dry, friendly and right for work, and never at the cost of people. German with Sie, short everyday words, "Mitarbeitende" and not "Mitarbeiter".\n\n' +
+    ' ads. Each ad needs a clearly different idea and a different design.\n\nHOW TO FIND A GOOD IDEA\n1. Think of ONE thing that everybody at work knows: a calendar, a road sign, a receipt, a dating app, a museum label, a weather forecast.\n2. Let our lunch bowl do something unexpected there. The food is the hero.\n3. The hook is what a dry, clever colleague would say. At most 6 words. The picture and the hook need each other.\nTest: Would somebody send this to a colleague? Could another company use the same sentence? If yes to the second question, write a new one.\n\nOUR BEST ADS, for the level and not to copy\n- award: Employee of the Month is the bowl. Hook: Never late. Never in a bad mood.\n- match: a dating profile of the bowl that is looking for something serious with your whole team. Hook: It is a match.\n- pricetag: Hook: No small print. Second sentence: Okay, one line: there is a small service fee.\n- bowlchart: avocado is a long-term investment, rice is fixed costs. Hook: Finally, a chart everyone understands.\n- museum: the bowl on a pedestal. Hook: Almost too beautiful to eat.\n\nTOO WEAK, never write like this: Hidden costs at lunch? / Budget planning without surprises / Are you still discussing or already eating? These are phrases or questions that any company could use. Also avoid: transparent, efficient, simple, smart, discover, never again.\n\nThere IS a small service fee. So never write no extra costs, no markups, no hidden fees or all included, in any language.\n\nNo insider jokes. The humour is dry, friendly and right for work, and never at the cost of people. German with Sie, short everyday words, "Mitarbeitende" and not "Mitarbeiter".\n\n' +
     'FACTS YOU MAY USE: fresh lunch, delivered to the office. Everyone orders in the app. About 25 dishes a week. A dish costs 7,90 € to 10,40 €. Companies pay only for ordered dishes, plus a small service fee. Reusable packaging. Office lunch starts at 30 employees. In 2027 the employee pays at least 4,70 € per meal and the company adds up to 3,10 €. Example office: 80 people, 3 office days a week, 25 % join, 806 € a month.\n' +
     'NEVER: other numbers, free offers, "steuerfrei", guarantees, discounts, customers in ' +
     s.city +
@@ -5233,7 +5241,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 19 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 20 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */
