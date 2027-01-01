@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 25 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 26 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -669,6 +669,7 @@ function work_() {
 function scoreAgain() {
   START = Date.now();
   const s = settings_();
+  personaSeen_(s);
   rolesInEnglish_(s);
   score_(s, lunchMap_(s));
   polish_(s);
@@ -695,6 +696,15 @@ function samePersona_(a, b) {
 function personaChanged_(city, old, now) {
   const st = stage_(city);
   if (!st && !samePersona_(old, now)) setStage_(city, { contacts: old, messages: old });
+}
+/** Notices a persona that was changed directly in the tab "Settings", so the start screen can show the next step. */
+function personaSeen_(s) {
+  const p = PropertiesService.getUserProperties(),
+    k = 'SEEN ' + s.city,
+    seen = p.getProperty(k);
+  if (seen && !samePersona_(seen, s.persona) && read_(T.comp).some((r) => r.City === s.city && r.Contact))
+    personaChanged_(s.city, seen, s.persona);
+  p.setProperty(k, s.persona);
 }
 function topRows_(city) {
   return read_(T.comp).filter((r) => r.City === city && r.Fit === 'Yes' && /^(Yes|Reserve)$/.test(r['Top 10']));
@@ -854,6 +864,8 @@ function rolesInEnglish_(s) {
 }
 
 const SETTING_HELP = {
+  City: 'Choose a city, or type any other German town. After a change, calculate the scores again (start screen: 2 Find)',
+  Persona: 'Who do you want to talk to? After a change, calculate the scores again. Then the start screen shows the next step',
   Industries:
     'German search words, separated by commas. A change works only for a city that you have not searched yet. Copy from here:\nTech, software: Softwareunternehmen, IT-Dienstleister\nProfessional services: Unternehmensberatung, Steuerberatung, Wirtschaftsprüfung, Rechtsanwaltskanzlei\nFinance, insurance: Finanzdienstleister, Versicherung, Bank\nMedia, marketing: Werbeagentur, Medienunternehmen, Verlag\nPharma, medical: Pharma, Medizintechnik, Biotechnologie\nIndustrial: Maschinenbau, Ingenieurbüro, Elektrotechnik',
   'Radius km': 'How far around the city centre, in a straight line. Google Maps chooses the centre',
@@ -1261,6 +1273,91 @@ function guide_(s) {
   }
 }
 
+/** Drop-downs where a person types. They only help: another value is still allowed, so they can never stop the engine.
+ * There is none for the status of a message, because "Approved" must come from reading it. */
+const CITY_LIST = [
+  'Nuremberg',
+  'Nürnberg',
+  'Berlin',
+  'Hamburg',
+  'Munich',
+  'München',
+  'Cologne',
+  'Köln',
+  'Frankfurt',
+  'Stuttgart',
+  'Düsseldorf',
+  'Leipzig',
+  'Dortmund',
+  'Essen',
+  'Bremen',
+  'Dresden',
+  'Hanover',
+  'Hannover',
+  'Duisburg',
+  'Bochum',
+  'Wuppertal',
+  'Bielefeld',
+  'Bonn',
+  'Münster',
+  'Mannheim',
+  'Karlsruhe',
+  'Augsburg',
+  'Wiesbaden',
+  'Mönchengladbach',
+  'Gelsenkirchen',
+  'Aachen',
+  'Braunschweig',
+  'Kiel',
+  'Chemnitz',
+  'Magdeburg',
+  'Freiburg',
+  'Krefeld',
+  'Mainz',
+  'Erfurt',
+  'Rostock',
+  'Kassel',
+  'Potsdam',
+  'Heidelberg',
+  'Regensburg',
+  'Würzburg',
+  'Ulm',
+  'Ingolstadt',
+];
+const SETTING_LISTS = {
+  City: CITY_LIST,
+  Persona: ['Office Manager', 'HR', 'Facility Manager', 'CFO', 'CEO', 'Procurement'],
+  'Message language': ['German', 'English'],
+  'Ad language': ['English', 'German'],
+  'Voice language': ['English', 'German'],
+  Voice: ['Elliot', 'Emma', 'Clara', 'Savannah'],
+};
+function dropdowns_() {
+  const rule = (list, help) =>
+      SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(true).setHelpText(help).build(),
+    ss = book_();
+  const t = ss.getSheetByName(T.set);
+  if (t)
+    read_(T.set).forEach((r, i) => {
+      const l = SETTING_LISTS[r.Setting];
+      if (l)
+        t.getRange(i + 2, 2, 1, 1).setDataValidation(
+          rule(l, r.Setting === 'City' ? 'Choose a city, or type any other German town' : 'Choose one'),
+        );
+    });
+  [
+    [T.hand, 'Lunch (own, shared, none)', ['own', 'shared', 'none']],
+    [T.hand, 'Remove (yes)', ['yes']],
+    ['Ads', 'Use', ['yes', 'no']],
+  ].forEach((x) => {
+    const g = ss.getSheetByName(x[0]);
+    if (!g || !g.getLastColumn()) return;
+    const c = g.getRange(1, 1, 1, g.getLastColumn()).getValues()[0].indexOf(x[1]),
+      n = Math.min(g.getMaxRows(), 300) - 1;
+    if (c >= 0 && n > 0) g.getRange(2, c + 1, n, 1).setDataValidation(rule(x[2], 'Choose one, or leave it empty'));
+  });
+}
+
 /** Only texts and colours. No company, score or message changes here. */
 function polish_(s) {
   try {
@@ -1309,6 +1406,11 @@ function polish_(s) {
           old = String(w[i][b]);
         if (want && old !== want && old.split(',')[0] === want.split(',')[0]) d.getRange(i + 1, b + 1, 1, 1).setValues([[want]]);
       }
+    }
+    try {
+      dropdowns_();
+    } catch (e) {
+      log_('The drop-downs could not be set: ' + e);
     }
     guide_(s);
     tabs_();
@@ -6039,7 +6141,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 25 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 26 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */
