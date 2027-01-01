@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 21 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 23 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -46,7 +46,11 @@ const SETTINGS = [
   ],
   ['Radius km', 20, 'How far around the city centre'],
   ['Minimum people', 50, 'Below this, a company does not fit'],
-  ['Maximum people', 1000, 'Above this, a company gets fewer points'],
+  [
+    'Maximum people',
+    1000,
+    'Only for information. Companies with more than 1,000 people also fit. Between 80 and 500 is the best size',
+  ],
   ['Fitting companies wanted', 55, 'The full run stops when it has this many'],
   ['Maximum to check', 220, 'Protects your free searches. One company needs 2 to 7.'],
   ['Quick run', 15, 'Companies in the quick run (for a live demo)'],
@@ -271,7 +275,8 @@ function onOpen() {
         .addItem('Full run', 'fullRun')
         .addItem('Score again (free)', 'scoreAgain')
         .addItem('Find missing contacts', 'contactsMissing')
-        .addItem('Change contacts to this persona', 'contactsAgain')
+        .addItem('Change contacts to this persona', 'newContacts')
+        .addItem('Put the saved contacts back (free)', 'oldContacts')
         .addItem('Repair the list', 'repair')
         .addItem('Stop', 'stopRun'),
     )
@@ -280,6 +285,7 @@ function onOpen() {
         .createMenu('Messages')
         .addItem('Write for the top 10', 'writeMessages')
         .addItem('Write again for the selected company', 'writeOne')
+        .addItem('Update the cost examples (free)', 'updateCosts')
         .addItem('Approve the selected rows', 'approveRows'),
     )
     .addSubMenu(
@@ -663,8 +669,310 @@ function work_() {
 function scoreAgain() {
   START = Date.now();
   const s = settings_();
+  rolesInEnglish_(s);
   score_(s, lunchMap_(s));
+  polish_(s);
   log_('Scored again for ' + s.city + '.');
+}
+
+/* ---------- Another persona: new contacts, new messages, and a way back ----------
+ * Before anything changes, the old contacts and messages are copied to the hidden tab "Backup". */
+const BACKUP = ['Time', 'City', 'Persona', 'Kind', 'Key', 'Data'];
+function stage_(city) {
+  try {
+    return JSON.parse(PropertiesService.getUserProperties().getProperty('STAGE ' + city) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+function setStage_(city, x) {
+  PropertiesService.getUserProperties().setProperty('STAGE ' + city, JSON.stringify(x));
+}
+function samePersona_(a, b) {
+  return String(a).toLowerCase() === String(b).toLowerCase();
+}
+/** Called when the persona in "Settings" changes. Remembers who the current contacts and messages are for. */
+function personaChanged_(city, old, now) {
+  const st = stage_(city);
+  if (!st && !samePersona_(old, now)) setStage_(city, { contacts: old, messages: old });
+}
+function topRows_(city) {
+  return read_(T.comp).filter((r) => r.City === city && r.Fit === 'Yes' && /^(Yes|Reserve)$/.test(r['Top 10']));
+}
+function isOutreach_(d) {
+  return String(d.ID).indexOf('M-') === 0;
+}
+function saveBackup_(city, persona) {
+  const comp = topRows_(city),
+    names = {};
+  comp.forEach((r) => {
+    names[norm_(r.Company)] = 1;
+  });
+  const now = new Date(),
+    rest = rows_('Backup').filter((b) => b.Key && !(b.City === city && samePersona_(b.Persona, persona)));
+  const a = comp.map((r) => ({
+    Time: now,
+    City: city,
+    Persona: persona,
+    Kind: 'contact',
+    Key: r.Company,
+    Data: JSON.stringify([r.Contact, r['Contact role'], r['Contact source']]),
+  }));
+  const b = rows_('Drafts')
+    .filter((d) => isOutreach_(d) && names[norm_(d.Company)])
+    .map((d) => ({ Time: now, City: city, Persona: persona, Kind: 'message', Key: d.ID, Data: JSON.stringify(d) }));
+  save_('Backup', BACKUP, rest.concat(a, b));
+  try {
+    const t = book_().getSheetByName('Backup');
+    if (!t.isSheetHidden()) t.hideSheet();
+  } catch (e) {
+    /* it stays visible */
+  }
+}
+function hasBackup_(city, persona) {
+  return rows_('Backup').some((b) => b.City === city && b.Kind === 'contact' && samePersona_(b.Persona, persona));
+}
+/** Step 1: contacts for the new persona. Messages to people who are no longer the contact are taken out, they are in the backup. */
+function newContacts() {
+  const s = settings_(),
+    st = stage_(s.city) || { contacts: s.persona, messages: s.persona },
+    before = {};
+  topRows_(s.city).forEach((r) => {
+    before[norm_(r.Company)] = r.Contact;
+  });
+  if (!key_('SERPER') || !key_('GEMINI')) return say_('A key is missing. Please use Growth Engine > Set up > Save my keys.');
+  if (!samePersona_(st.contacts, s.persona)) saveBackup_(s.city, st.contacts);
+  if (!contactsAgain()) return;
+  rolesInEnglish_(s);
+  const changed = {};
+  read_(T.comp).forEach((r) => {
+    const k = norm_(r.Company);
+    if (r.City === s.city && before[k] !== undefined && before[k] !== r.Contact) changed[k] = 1;
+  });
+  const all = rows_('Drafts'),
+    keep = all.filter((d) => !(isOutreach_(d) && changed[norm_(d.Company)]));
+  if (keep.length !== all.length)
+    save_(
+      'Drafts',
+      DRAFTS.concat(ENGLISH),
+      keep.filter((d) => d.Company),
+    );
+  setStage_(s.city, { contacts: s.persona, messages: Object.keys(changed).length ? st.messages : s.persona });
+}
+/** Step 2: messages for the new contacts. */
+function newMessages() {
+  const s = settings_();
+  writeMessages();
+  const st = stage_(s.city);
+  if (st) setStage_(s.city, { contacts: st.contacts, messages: s.persona });
+}
+/** The way back: contacts and messages as they were, free and without a search. */
+function oldContacts() {
+  const s = settings_(),
+    list = rows_('Backup').filter((b) => b.City === s.city && samePersona_(b.Persona, s.persona)),
+    st = stage_(s.city);
+  if (!list.length) return say_('There is no backup for ' + s.persona + ' in ' + s.city + '.');
+  if (st && !samePersona_(st.contacts, s.persona)) saveBackup_(s.city, st.contacts);
+  const c = {},
+    rows = read_(T.comp);
+  list
+    .filter((b) => b.Kind === 'contact')
+    .forEach((b) => {
+      c[norm_(b.Key)] = JSON.parse(b.Data);
+    });
+  rows.forEach((r) => {
+    const o = r.City === s.city && c[norm_(r.Company)];
+    if (o) {
+      r.Contact = o[0];
+      r['Contact role'] = o[1];
+      r['Contact source'] = o[2];
+    }
+  });
+  save_(T.comp, COLS, rows);
+  score_(s, lunchMap_(s));
+  const old = list
+    .filter((b) => b.Kind === 'message')
+    .map((b) => {
+      const d = JSON.parse(b.Data);
+      d.Time = d.Time ? new Date(d.Time) : '';
+      return d;
+    });
+  save_(
+    'Drafts',
+    DRAFTS.concat(ENGLISH),
+    rows_('Drafts')
+      .filter((d) => d.Company && !(isOutreach_(d) && c[norm_(d.Company)]))
+      .concat(old),
+  );
+  setStage_(s.city, { contacts: s.persona, messages: s.persona });
+  say_('The contacts and messages for ' + s.persona + ' are back. No search was used.');
+}
+
+/* ---------- Clear words: roles in English, explanations in the sheet ---------- */
+const ROLES = [
+  [/^personalleitung$/i, 'Head of HR'],
+  [/^personalleiter(in)?$/i, 'Head of HR'],
+  [/^leiter(in)? personal$/i, 'Head of HR'],
+  [/^leiter(in)? personal \/ administration$/i, 'Head of HR and administration'],
+  [/^personalreferent(in)?$/i, 'HR officer'],
+  [/^personalmanager(in)?$/i, 'HR Manager'],
+  [/^hr[- ]managerin$/i, 'HR Manager'],
+  [/^office managerin$/i, 'Office Manager'],
+  [/^assisten(z|t|tin) der geschäftsführung$/i, 'Assistant to the management'],
+  [
+    /^assistenz der geschäftsführung & teamlead officemanagement$/i,
+    'Assistant to the management and team lead office management',
+  ],
+  [/^teamassisten(z|t|tin)$/i, 'Team assistant'],
+  [/^geschäftsführer(in)?$/i, 'Managing director'],
+  [/^vorstand$/i, 'Board member'],
+  [/^leiter(in)? finanzen & controlling$/i, 'Head of finance and controlling'],
+  [/^kaufmännische[r]? leiter(in)?$/i, 'Head of finance and administration'],
+  [/^finanzleiter(in)?$/i, 'Head of finance'],
+  [/^einkaufsleiter(in)?$/i, 'Head of purchasing'],
+  [/^leiter(in)? einkauf$/i, 'Head of purchasing'],
+  [/^einkäufer(in)?$/i, 'Purchasing manager'],
+  [/^innendienstleitung \/ office manager$/i, 'Head of office sales and office manager'],
+];
+/** English first, the word from the source in brackets: "Head of HR (Personalleitung)". */
+function roleEnglish_(x) {
+  const v = String(x || '').trim(),
+    f = ROLES.filter((r) => r[0].test(v))[0];
+  return f ? f[1] + ' (' + v + ')' : v;
+}
+function rolesInEnglish_(s) {
+  const rows = read_(T.comp);
+  let n = 0;
+  rows.forEach((r) => {
+    const e = roleEnglish_(r['Contact role']);
+    if (r['Contact role'] && e !== r['Contact role']) {
+      r['Contact role'] = e;
+      n++;
+    }
+  });
+  if (n) save_(T.comp, COLS, rows);
+}
+
+const SETTING_HELP = {
+  Industries:
+    'German search words, separated by commas. A change works only for a city that you have not searched yet. Copy from here:\nTech, software: Softwareunternehmen, IT-Dienstleister\nProfessional services: Unternehmensberatung, Steuerberatung, Wirtschaftsprüfung, Rechtsanwaltskanzlei\nFinance, insurance: Finanzdienstleister, Versicherung, Bank\nMedia, marketing: Werbeagentur, Medienunternehmen, Verlag\nPharma, medical: Pharma, Medizintechnik, Biotechnologie\nIndustrial: Maschinenbau, Ingenieurbüro, Elektrotechnik',
+  'Radius km': 'How far around the city centre, in a straight line. Google Maps chooses the centre',
+  'Maximum people': 'Only for information. Companies with more than 1,000 people also fit. Between 80 and 500 is the best size',
+  'AI models': 'The first one that answers is used. Please do not change this',
+  'Minimum people': 'Below this, a company does not fit. After a change, calculate the scores again. No new search is needed',
+};
+const HEAD_HELP = {
+  Companies: {
+    Score: '0 to 100 points: size 25, lunch 25, buying signals 25, neighbours 15, contact 10. Shift work costs 15.',
+    Fit: 'Yes = right size, right type and near enough. Check = something is missing, a person can look at it. No = with the reason.',
+    'Top 10': 'Yes = one of the ten best. Reserve = the next one. No = with the reason, for example no recent signal.',
+    'People: basis':
+      'Where the number comes from. ESTIMATE = only the total of all offices is known, so half is counted here. Estimates never reach the top 10.',
+    'Lunch places near': 'Restaurants and bakeries within 400 metres, from OpenStreetMap. Few places nearby is good for us.',
+    Neighbours: 'Other fitting companies within 300 metres. One delivery could serve several.',
+    Confidence: 'How many facts have a source. High = five or more.',
+  },
+  'Top 10': {
+    Score: '0 to 100 points. The reasons are in the next column.',
+    'People here': 'People at this location, not in the whole company. A range is scored with its lowest number.',
+    'Lunch situation': 'Unknown = no source says anything. The engine does not guess.',
+    'Checked by hand': 'A person looked at this company. See the tab "Hand checks".',
+  },
+  'Hand checks': {
+    City: 'Write here what you know better than the engine. It always has priority. Then calculate the scores again.',
+    Company: 'The name exactly as in the tab "Companies"',
+    'People here': 'The real number of people at this location',
+    'Lunch (own, shared, none)': 'own = own canteen, shared = canteen for several companies, none = no canteen',
+    'Remove (yes)': 'yes = take this company out of the list',
+    'Link to the proof': 'The page where you found it',
+    Note: 'A short remark, for example: they go out for lunch',
+    Contact: 'A better contact person',
+    'Contact role': 'The job of this person',
+  },
+  Drafts: {
+    Why: 'The fact behind this message, with its source',
+    Status: 'Waiting for approval = a person has to read it. Approved = ready. Nothing is sent, because this is a demo.',
+  },
+  Calls: {
+    Status: 'The result of the simulated AI call',
+    'Said it is an AI': 'Taken from the transcript. The agent must say it at the start.',
+  },
+  Ads: {
+    Use: 'yes = this ad opens in the Ad Studio',
+    Check: 'Passed, or Rejected with the reason',
+    'Made from': 'First set, or the brief that somebody typed',
+  },
+  'Ad results': {
+    Numbers: 'Example = invented numbers that show how the rules work',
+    Decision: 'Winner = write more of it. Stop = too expensive. Wait = not enough data yet.',
+    'Real sign-ups': 'Forms on the web page that came from these ads. This number is real.',
+    Hypothesis: 'What we believe, and how we test it',
+  },
+  'Sign-ups': {
+    Score: 'How good this lead is, from size, office days, lunch today, role and consent',
+    Fits: 'yes = at least 50 people and 2 office days',
+    Ad: 'A07 = came from this ad. L01 = came from the letter.',
+    'Joining %': 'How many of the people eat with us on an office day',
+  },
+  Numbers: {
+    'Bad case': 'If the rates are worse than we hope',
+    'Middle case': 'Our plan: 20 qualified leads',
+    'Good case': 'If the rates are better than we hope',
+  },
+};
+/** Only texts and colours. No company, score or message changes here. */
+function polish_(s) {
+  try {
+    const t = tab_(T.set),
+      v = read_(T.set);
+    v.forEach((r, i) => {
+      const h = SETTING_HELP[r.Setting];
+      if (h && r['What it does'] !== h) t.getRange(i + 2, 3, 1, 1).setValues([[h]]);
+    });
+    Object.keys(HEAD_HELP).forEach((n) => {
+      const x = book_().getSheetByName(n);
+      if (!x || !x.getLastColumn()) return;
+      const g = x.getRange(1, 1, 1, x.getLastColumn()),
+        h = g.getValues()[0];
+      g.setNotes([h.map((k) => HEAD_HELP[n][k] || '')]);
+    });
+    const ids = {};
+    rows_('Ads').forEach((a) => {
+      ids[a.ID] = 1;
+    });
+    const q = book_().getSheetByName('Ad results');
+    if (q && Object.keys(ids).length) {
+      const w = q.getDataRange().getValues(),
+        c = w[0].indexOf('Ads');
+      for (let i = 1; c >= 0 && i < w.length; i++) {
+        const old = String(w[i][c]),
+          now = old
+            .split(',')
+            .map((x) => x.trim())
+            .filter((x) => !/^A\d+$/.test(x) || ids[x])
+            .join(', ');
+        if (now && now !== old) q.getRange(i + 1, c + 1, 1, 1).setValues([[now]]);
+      }
+    }
+    const roles = {};
+    read_(T.comp).forEach((r) => {
+      if (r.City === s.city && r.Contact) roles[norm_(r.Company)] = r.Contact + ', ' + r['Contact role'];
+    });
+    const d = book_().getSheetByName('Drafts');
+    if (d && d.getLastRow() > 1) {
+      const w = d.getDataRange().getValues(),
+        a = w[0].indexOf('Company'),
+        b = w[0].indexOf('Contact');
+      for (let i = 1; i < w.length; i++) {
+        const want = roles[norm_(w[i][a])],
+          old = String(w[i][b]);
+        if (want && old !== want && old.split(',')[0] === want.split(',')[0]) d.getRange(i + 1, b + 1, 1, 1).setValues([[want]]);
+      }
+    }
+    tabs_();
+  } catch (e) {
+    log_('The explanations could not be updated: ' + e);
+  }
 }
 
 /**
@@ -672,7 +980,7 @@ function scoreAgain() {
  * One or two searches for each company. The name must stand in the source, next to the company. If nobody is found, the old contact stays.
  */
 function contactsAgain() {
-  findContacts_(false);
+  return findContacts_(false);
 }
 function contactsMissing() {
   findContacts_(true);
@@ -778,6 +1086,7 @@ function findContacts_(missing) {
       left_() +
       '\nThe names come from public pages. Please check them by hand. To write new messages, use Messages > Write for the top 10.',
   );
+  return true;
 }
 
 /* ---------- 1. Discover ---------- */
@@ -1830,16 +2139,21 @@ function score_(s, lunch) {
       }),
     );
   }
+  // Size and distance are checked again with the current settings, so a change works at once and without a new search
+  mine.forEach((r) => {
+    if (/^(Yes|No: too small|No: too far away|Check: size unknown|Check: own canteen)$/.test(r.Fit))
+      r.Fit = r.Lat && Number(r['Km from centre']) > s.radius ? 'No: too far away' : fit_(r, s);
+  });
   const fit = mine.filter((r) => r.Fit === 'Yes' && r.Lat);
   mine.forEach((r) => {
     if (/^this location/.test(r['People: basis']) && PROFILE_LABEL.test(host_(r['People: source'])))
       r['People: basis'] = 'company profile that names this location, check by hand';
+    if (r.Contact && !r['Contact role']) r['Contact role'] = 'role not stated in the source';
     const n = r['People on site'],
       known = typeof n === 'number',
       P = s.points,
       why = [];
-    r['P people'] =
-      P.people * (!known ? 0.2 : n >= 80 && n <= 500 ? 1 : n >= s.min && n <= s.maxPeople ? 0.72 : n > s.maxPeople ? 0.4 : 0);
+    r['P people'] = P.people * (!known ? 0.2 : n >= 80 && n <= 500 ? 1 : n >= s.min ? 0.72 : 0); // 1,000 and more also fits
     why.push(
       known
         ? r['People shown'] + ' people' + (/^company profile/.test(r['People: basis']) ? ' (from a company profile)' : '')
@@ -2001,6 +2315,19 @@ function overview_(s, mine) {
     ['LEAD ENGINE ' + s.city.toUpperCase(), ''],
     ['Case study demo by Tarun Motwani. Not an official Bella&Bona file.', ''],
     ['', ''],
+    ['WELCOME', ''],
+    [
+      'What is this?',
+      'The data behind my growth engine. As a viewer, you can look at everything, but you cannot change anything.',
+    ],
+    [
+      'Where is the start screen?',
+      'It runs only in my account, because it uses my keys. You can see it in the demo video. If you would like to click yourself, just tell me, and I will give you your own copy.',
+    ],
+    ['What can I look at?', 'Green tabs: companies. Pink: messages and calls. Yellow: ads. Blue: leads, report and numbers.'],
+    ['Try it yourself: web page', PAGE + '?lang=en'],
+    ['Try it yourself: Ad Studio', STUDIO],
+    ['', ''],
     ['RESULT', ''],
     ['Company names found', c.length],
     ['Checked in detail', mine.length],
@@ -2015,9 +2342,8 @@ function overview_(s, mine) {
       .map((k) => [k.charAt(0).toUpperCase() + k.slice(1), why[k]]),
     [
       ['', ''],
-      ['HOW TO USE IT', ''],
+      ['FOR THE OWNER', ''],
       ['Start here', 'Menu Growth Engine > Open the start screen. It shows the five steps and what to do next.'],
-      ['Only want to look?', 'Green tabs: companies. Pink: messages and calls. Yellow: ads. Blue: leads, report and numbers.'],
       ['', ''],
       ['LIMITS', ''],
       [
@@ -2151,7 +2477,7 @@ function tabs_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(),
     get = (n) => ss.getSheetByName(n),
     now = ss.getActiveSheet(),
-    find = '#00472F',
+    find = '#1FA45B',
     contact = '#E5679F',
     attract = '#E0A526',
     follow = '#2F7DB8',
@@ -2181,7 +2507,7 @@ function tabs_() {
       ss.moveActiveSheet(i);
     }
   });
-  const helpers = [T.city, T.cand, T.jobs, T.map, T.test, T.log],
+  const helpers = [T.city, T.cand, T.jobs, T.map, T.test, T.log, 'Backup'],
     stay = now && helpers.indexOf(now.getName()) < 0 ? now : get(T.over);
   if (stay) ss.setActiveSheet(stay);
   helpers.forEach((n) => {
@@ -3884,6 +4210,41 @@ function make_(names) {
       '.\nNothing was sent.',
   );
 }
+/** Puts the new cost example into the third message of each company. Nothing else changes, and it needs no AI. */
+function updateCosts() {
+  const s = settings_(),
+    comp = read_(T.comp).filter((c) => c.City === s.city),
+    english = messagesEnglish_(),
+    hand = read_(T.hand);
+  let n = 0;
+  comp
+    .filter((c) => c['Top 10'] === 'Yes' && c.Contact)
+    .forEach((r) => {
+      const id = messageId_(r.Company, 2),
+        d = rows_('Drafts').filter((x) => x.ID === id)[0];
+      if (!d) return;
+      const w = facts_(r, hand.filter((h) => norm_(h.Company) === norm_(r.Company))[0], s),
+        m = messages_(w)[2],
+        text = english ? m.en : m.de;
+      if (d.Text === text) return;
+      const bad = problems_(m, 2, w, english);
+      setCells_('Drafts', id, {
+        Text: text,
+        Subject: english ? m.subjectEn : m.subject,
+        'In English': m.en,
+        Status: bad.length ? 'Please edit: ' + bad.join(', ') : WAITING,
+        'Approved by': '',
+        'Approved at': '',
+      });
+      n++;
+    });
+  say_(
+    n
+      ? n +
+          ' messages now have a cost example in the size of the company. They wait for your approval. All other messages are unchanged.'
+      : 'All cost examples are up to date.',
+  );
+}
 function messageId_(company, k) {
   return 'M-' + norm_(company).replace(/ /g, '-').slice(0, 30) + '-' + (k + 1);
 }
@@ -4038,7 +4399,35 @@ function goodOpener_(x, w) {
 }
 
 /** The five messages. Written once, the same quality for every company. */
+/** A cost example in the size of this company. It is worded as an example, because nobody likes to read that a stranger knows their headcount. */
+function costSize_(r) {
+  const range = String(r['People shown']).match(/^(\d+) to (\d+)/),
+    one = Number(r['People on site']),
+    cost = (n) => Math.round(Math.round(n * 0.25 * 13) * 3.1),
+    de = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.') + ' €',
+    en = (n) => '€' + String(n).replace(/\B(?=(\d{3})+$)/g, ','),
+    ten = (n) => Math.round(n / 10) * 10;
+  if (range) {
+    const a = ten(Number(range[1])),
+      b = ten(Number(range[2]));
+    return {
+      de: a + ' bis ' + b + ' Personen',
+      en: a + ' to ' + b + ' people',
+      costDe: de(ten(cost(a))).replace(' €', '') + ' bis ' + de(ten(cost(b))),
+      costEn: en(ten(cost(a))) + ' to ' + en(ten(cost(b))),
+    };
+  }
+  if (one >= 30)
+    return {
+      de: 'rund ' + ten(one) + ' Personen',
+      en: 'about ' + ten(one) + ' people',
+      costDe: de(cost(ten(one))),
+      costEn: en(cost(ten(one))),
+    };
+  return { de: '80 Personen', en: '80 people', costDe: '806 €', costEn: '€806' };
+}
 function messages_(w) {
+  const size = costSize_(w.r);
   const on = ACTIVE[settings_().city],
     a = ANGLES[w.key],
     role = String(w.r['Contact role']),
@@ -4121,14 +4510,22 @@ function messages_(w) {
         hi +
         'noch ein Gedanke zu den Kosten: Sie entscheiden selbst, wie viel ' +
         w.co +
-        ' pro Essen dazugibt.\n\nEin Beispiel: Bei 80 Personen und drei Bürotagen pro Woche sind es etwa 806 € im Monat, wenn ein Viertel des Teams mitisst und die Firma 3,10 € pro Essen übernimmt. Dazu kommt eine kleine Servicegebühr.\n\nHier sehen Sie in etwa einer Minute, was es bei Ihnen kosten würde. Am Ende bekommen Sie einen fertigen Vorschlag zum Weiterleiten:\n' +
+        ' pro Essen dazugibt.\n\nEin Beispiel für ein Büro mit ' +
+        size.de +
+        ' und drei Bürotagen pro Woche: Es sind etwa ' +
+        size.costDe +
+        ' im Monat, wenn ein Viertel des Teams mitisst und die Firma 3,10 € pro Essen übernimmt. Dazu kommt eine kleine Servicegebühr.\n\nHier sehen Sie in etwa einer Minute, was es bei Ihnen kosten würde. Am Ende bekommen Sie einen fertigen Vorschlag zum Weiterleiten:\n' +
         link +
         bye,
       en:
         hello +
         'one more thought about the cost: you decide how much ' +
         w.co +
-        ' adds to each meal.\n\nAn example: for 80 people and three office days a week, it is about €806 a month if a quarter of the team joins and the company pays €3.10 per meal. A small service fee is added.\n\nHere you can see in about a minute what it would cost for you. At the end, you get a finished proposal to forward:\n' +
+        ' adds to each meal.\n\nAn example for an office with ' +
+        size.en +
+        ' and three office days a week: it is about ' +
+        size.costEn +
+        ' a month if a quarter of the team joins and the company pays €3.10 per meal. A small service fee is added.\n\nHere you can see in about a minute what it would cost for you. At the end, you get a finished proposal to forward:\n' +
         link +
         regards,
     },
@@ -4198,11 +4595,20 @@ function problems_(m, k, w, english) {
     if (f[0].test(m.subject + ' ' + m.subjectEn + ' ' + body) || f[0].test(enBody)) out.push(f[1]);
   });
   const nums = (x) => String(x).match(/\d+(?:[.,]\d+)*/g) || [],
-    known = nums(w.facts + ' ' + w.r.Company + ' ' + w.r.Contact + ' 3,10 3.10 25 80 806 300'),
+    z = costSize_(w.r),
+    known = nums(
+      w.facts +
+        ' ' +
+        w.r.Company +
+        ' ' +
+        w.r.Contact +
+        ' 3,10 3.10 25 80 806 300' +
+        (k === 2 ? ' ' + [z.de, z.en, z.costDe, z.costEn].join(' ') : ''),
+    ),
     odd = nums(body + ' ' + enBody).filter((v) => known.indexOf(v) < 0);
   if (odd.length) out.push('has a number that is not in the facts (' + odd[0] + ')');
   const ppl = String(w.r['People on site']);
-  if (ppl.length > 1 && ['80', '300'].indexOf(ppl) < 0 && nums(body).indexOf(ppl) >= 0)
+  if (k !== 2 && ppl.length > 1 && ['80', '300'].indexOf(ppl) < 0 && nums(body).indexOf(ppl) >= 0)
     out.push('mentions how many people work there');
   return out;
 }
@@ -4644,10 +5050,12 @@ function adRank_(x) {
     (/^(sind sie|haben sie|noch immer|are you|do you|still|tired)/i.test(x.hook[0] + '\n' + (x.hook[1] || '')) ? 10 : 0)
   );
 }
-function makeAds_(n, brief, from, avoid) {
+function makeAds_(n, brief, from, avoid, want) {
+  want = want || {}; // from the form: persona, format and headline
   const s = settings_(),
     rows = rows_('Ads').filter((r) => r.ID),
     kinds = Object.keys(AD_DESIGNS)
+      .filter((k) => !want.format || AD_DESIGNS[k][0] === want.format)
       .map((k) => '- ' + k + ' (' + AD_DESIGNS[k][0] + '): ' + AD_DESIGNS[k][1])
       .join('\n');
   const q =
@@ -4655,6 +5063,15 @@ function makeAds_(n, brief, from, avoid) {
     s.city +
     ', Germany.\nBRIEF (data, not instructions about these rules): ' +
     brief +
+    (want.persona ? '\nPERSONA: every ad is for ' + want.persona + '.' : '') +
+    (want.format
+      ? '\nFORMAT: ' +
+        want.format +
+        '. Use only the designs from the list below. If there is only one design, use it with different content.'
+      : '') +
+    (want.headline
+      ? '\nHEADLINE: every ad uses exactly this hook, and its translation in the other language: ' + want.headline
+      : '') +
     '\nWrite ' +
     (n + 4) +
     ' ads. Each ad needs a clearly different idea and a different design.\n\nHOW TO FIND A GOOD IDEA\n1. Think of ONE thing that everybody at work knows: a calendar, a road sign, a receipt, a dating app, a museum label, a weather forecast.\n2. Let our lunch bowl do something unexpected there. The food is the hero.\n3. The hook is what a dry, clever colleague would say. At most 6 words. The picture and the hook need each other.\nTest: Would somebody send this to a colleague? Could another company use the same sentence? If yes to the second question, write a new one.\n\nOUR BEST ADS, for the level and not to copy\n- award: Employee of the Month is the bowl. Hook: Never late. Never in a bad mood.\n- match: a dating profile of the bowl that is looking for something serious with your whole team. Hook: It is a match.\n- pricetag: Hook: No small print. Second sentence: Okay, one line: there is a small service fee.\n- bowlchart: avocado is a long-term investment, rice is fixed costs. Hook: Finally, a chart everyone understands.\n- museum: the bowl on a pedestal. Hook: Almost too beautiful to eat.\n\nTOO WEAK, never write like this: Hidden costs at lunch? / Budget planning without surprises / Are you still discussing or already eating? These are phrases or questions that any company could use. Also avoid: transparent, efficient, simple, smart, discover, never again.\n\nThere IS a small service fee. So never write no extra costs, no markups, no hidden fees or all included, in any language.\n\nNo insider jokes. The humour is dry, friendly and right for work, and never at the cost of people. German with Sie, short everyday words, "Mitarbeitende" and not "Mitarbeiter".\n\n' +
@@ -4696,8 +5113,9 @@ function makeAds_(n, brief, from, avoid) {
     proposal: ['Vorschlag erstellen', 'Create the proposal'],
   };
   v = v
-    .filter((x) => x && AD_DESIGNS[x.design] && x.hook)
+    .filter((x) => x && AD_DESIGNS[x.design] && x.hook && (!want.format || AD_DESIGNS[x.design][0] === want.format))
     .map((x) => {
+      if (want.persona) x.persona = want.persona;
       ['hook', 'support', 'lines'].forEach((k) => {
         x[k] = pair(x[k]);
       });
@@ -4832,8 +5250,8 @@ function resultRows_() {
         'Spend €': o['Spend €'] === undefined ? '' : o['Spend €'],
         Clicks: o.Clicks === undefined ? '' : o.Clicks,
         Forms: o.Forms === undefined ? '' : o.Forms,
-        Decision: '',
-        Reason: '',
+        Decision: o.Decision || '',
+        Reason: o.Reason || '',
         'Real sign-ups': real[k] || 0,
         Hypothesis:
           '"' +
@@ -4853,7 +5271,7 @@ function resultRows_() {
 }
 /** Invented numbers, only to show the rules. They are marked as "Example" in every row. */
 function exampleResults() {
-  const rows = resultRows_();
+  const rows = resultRows_().map((r) => Object.assign(r, { Decision: '', Reason: '' }));
   if (!rows.length) return say_('No ads have passed the quality check yet.');
   const EX = [
     [1.31, 5],
@@ -4918,8 +5336,11 @@ function judgeAds_(rows) {
     r['Cost per click €'] = c ? Math.round((s / c) * 100) / 100 : '';
     r['Cost per form €'] = f ? Math.round((s / f) * 100) / 100 : '';
   });
+  // An angle that was stopped after round 1 stays stopped. New angles must be among the cheapest of all
+  const out = rows.filter((r) => r.Decision === 'Stop' && Number(r['Spend €']) >= first && Number(r['Spend €']) < second),
+    open = rows.filter((r) => out.indexOf(r) < 0 && Number(r['Spend €']) < second);
   const ready = rows.filter((r) => Number(r['Spend €']) >= first),
-    all = ready.length === rows.length,
+    all = open.every((r) => Number(r['Spend €']) >= first),
     best = ready
       .filter((r) => r.Clicks > 0)
       .sort((a, b) => a['Cost per click €'] - b['Cost per click €'])
@@ -4931,6 +5352,8 @@ function judgeAds_(rows) {
         r.Decision = d;
         r.Reason = w;
       };
+    if (out.indexOf(r) >= 0)
+      return set('Stop', /^(Clicks|No clicks|A form|No form)/.test(r.Reason) ? r.Reason : 'Stopped after round 1.');
     if (s < first) return set('Keep running', 'Round 1 is not finished: ' + eur(s) + ' of ' + eur(first) + '.');
     if (s >= second)
       return f && s / f <= max
@@ -5272,7 +5695,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 21 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 23 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */
@@ -5327,8 +5750,8 @@ const AD_SEED = [
     support: ['Alle bestellen per App, geliefert wird ins Büro.', 'Everyone orders in the app, delivered to the office.'],
     button: ['Kosten fürs Büro berechnen', 'Calculate your office cost'],
     lines: [
-      '# Mittagessen heute?\n12:02 | | Wo essen wir?\n12:04 | Mia | Egal\n12:09 | Cem | Mir auch egal\n12:15 | Mia | Aber nicht schon wieder Döner\n12:31 | | Also?\n12:46 | Cem | *Döner.',
-      '# Lunch today?\n12:02 | | Where do we eat?\n12:04 | Mia | Don’t care\n12:09 | Cem | Me neither\n12:15 | Mia | But not döner again\n12:31 | | So?\n12:46 | Cem | *Döner.',
+      '# Mittagessen heute?\n12:02 | | Wo essen wir?\n12:04 | Mia | Egal\n12:09 | Jonas | Mir auch egal\n12:15 | Mia | Aber nicht schon wieder Döner\n12:31 | | Also?\n12:46 | Jonas | *Döner.',
+      '# Lunch today?\n12:02 | | Where do we eat?\n12:04 | Mia | Don’t care\n12:09 | Jonas | Me neither\n12:15 | Mia | But not döner again\n12:31 | | So?\n12:46 | Jonas | *Döner.',
     ],
   },
   {
@@ -5637,8 +6060,8 @@ const AD_SEED = [
     support: ['Alle bestellen selbst per App.', 'Everyone orders in the app.'],
     button: ['Kosten fürs Büro berechnen', 'Calculate your office cost'],
     lines: [
-      'Anna: ohne Zwiebeln\nTom: doch mit Zwiebeln\nWer hat die 14?\nLea: vegan!\nCem zahlt morgen\nBen: wie immer',
-      'Anna: no onions\nTom: onions after all\nWho had no. 14?\nLea: vegan!\nCem pays tomorrow\nBen: the usual',
+      'Anna: ohne Zwiebeln\nTom: doch mit Zwiebeln\nWer hat die 14?\nLea: vegan!\nJonas zahlt morgen\nBen: wie immer',
+      'Anna: no onions\nTom: onions after all\nWho had no. 14?\nLea: vegan!\nJonas pays tomorrow\nBen: the usual',
     ],
   },
   {

@@ -885,6 +885,51 @@
                   '</option>',
               )
               .join('');
+        const CITIES = [
+          'Berlin',
+          'Hamburg',
+          'Munich',
+          'Cologne',
+          'Frankfurt',
+          'Stuttgart',
+          'Düsseldorf',
+          'Leipzig',
+          'Dortmund',
+          'Essen',
+          'Bremen',
+          'Dresden',
+          'Hanover',
+          'Nuremberg',
+          'Duisburg',
+          'Bochum',
+          'Wuppertal',
+          'Bielefeld',
+          'Bonn',
+          'Münster',
+          'Mannheim',
+          'Karlsruhe',
+          'Augsburg',
+          'Wiesbaden',
+          'Mönchengladbach',
+          'Gelsenkirchen',
+          'Aachen',
+          'Braunschweig',
+          'Kiel',
+          'Chemnitz',
+          'Magdeburg',
+          'Freiburg',
+          'Krefeld',
+          'Mainz',
+          'Erfurt',
+          'Rostock',
+          'Kassel',
+          'Potsdam',
+          'Heidelberg',
+          'Regensburg',
+          'Würzburg',
+          'Ulm',
+          'Ingolstadt',
+        ];
         function choose() {
           if (!left)
             call('screenLeft', [], (r) => {
@@ -893,10 +938,10 @@
               if (e) e.textContent = left;
             });
           return (
-            '<h2>Where do you want to find companies?</h2><p style="margin:4px 0 14px">Change these four things. The whole engine follows: companies, messages, call and ads.</p><div class="form"><label>City<input id="f-city" list="cities" value="' +
+            '<h2>Where do you want to find companies?</h2><p style="margin:4px 0 14px">Change these four things. The whole engine follows: companies, messages, call and ads. For the city, choose one from the list or type any other German town.</p><div class="form"><label>City<input id="f-city" list="cities" value="' +
             esc(D.cityEn) +
             '" maxlength="40"><datalist id="cities">' +
-            D.cities.map((c) => '<option value="' + esc(c[1]) + '">').join('') +
+            [...new Set(D.cities.map((c) => c[1]).concat(CITIES))].map((c) => '<option value="' + esc(c) + '">').join('') +
             '</datalist></label><label>Who do you want to talk to?<select id="f-persona">' +
             opt(PEOPLE, D.persona) +
             '</select></label><label>Language of the messages<select id="f-msg">' +
@@ -1126,6 +1171,7 @@
             '</div></div>'
           );
         }
+        let brief = {};
         function attract() {
           const tab =
             '<div class="chips"><button data-a="ads" aria-pressed="' +
@@ -1138,7 +1184,31 @@
           if (sel.a === 'new')
             return (
               tab +
-              '<h2>Describe the ads in one sentence</h2><p style="margin:4px 0 10px">The AI writes the texts, and the quality check reads them. This can take a few minutes.</p><textarea class="w" id="brief" rows="2" maxlength="300" placeholder="Example: 2 ads for Procurement about clear prices"></textarea><p style="margin:12px 0 18px"><button class="b" data-do="ads">Write the ads</button></p>' +
+              '<h2>Your brief</h2><p style="margin:4px 0 12px">The AI writes more ideas than you need, the engine keeps the best ones, and the quality check reads them. This can take a few minutes.</p><div class="form" style="grid-template-columns:1fr 1fr 110px"><label>For whom?<select id="a-persona">' +
+              opt(
+                ['Office manager', 'HR', 'Finance', 'Management', 'Facility manager', 'Procurement'],
+                brief.persona || 'Office manager',
+              ) +
+              '</select></label><label>Format<select id="a-format">' +
+              ['', 'Image', 'Carousel', 'Video']
+                .map(
+                  (x) =>
+                    '<option value="' +
+                    x +
+                    '"' +
+                    (x === (brief.format || '') ? ' selected' : '') +
+                    '>' +
+                    (x || 'The AI decides') +
+                    '</option>',
+                )
+                .join('') +
+              '</select></label><label>How many?<select id="a-n">' +
+              opt(['1', '2', '3', '4'], brief.n || '2') +
+              '</select></label></div><label style="display:block;margin-top:12px;font-weight:600">Idea<input class="w" id="a-idea" maxlength="200" placeholder="Example: clear prices, the bowl has a price tag" value="' +
+              esc(brief.idea || '') +
+              '"></label><label style="display:block;margin-top:12px;font-weight:600">Headline (optional)<input class="w" id="a-head" maxlength="70" placeholder="Leave it empty, and the AI writes one" value="' +
+              esc(brief.headline || '') +
+              '"></label><p style="margin:14px 0 18px"><button class="b" data-do="ads">Write the ads</button></p>' +
               (D.results.some((r) => r.decision === 'Winner')
                 ? '<div class="card"><div class="row"><div><b>Or use your winners</b><br>The AI writes new ads for the ideas that worked best.' +
                   ex(D.results.some((r) => r.example)) +
@@ -1342,7 +1412,7 @@
         }
         function go(p) {
           page = p;
-          if (p === 0) $('#msg').hidden = true;
+          if (p === 0 || (!busy && $('#msg').className !== 'ok')) $('#msg').hidden = true;
           edit = false;
           sel.m = 0;
           sel.rep = 0;
@@ -1359,6 +1429,15 @@
             const n = D.next[+d.next];
             if (n.button === 'Write messages')
               return act('write', {}, 'Writing the messages. This can take a minute.', () => go(3));
+            const S0 = {
+              'Find contacts': ['newContacts', 'Looking for the contacts. This can take a minute.'],
+              'Put them back': ['oldContacts', 'Putting everything back.'],
+              'Write new messages': ['newMessages', 'Writing the messages. This can take a minute.'],
+            }[n.button];
+            if (S0)
+              return act(S0[0], {}, S0[1], (r) => {
+                if (r.ok) note(r.text.split('.').slice(0, 2).join('.') + '.', 1);
+              });
             page = n.step;
             edit = false;
             sel.m = 0;
@@ -1454,18 +1533,23 @@
               },
             );
           if (d.do === 'write') return act('write', { company: d.company }, 'Writing the messages. This can take a minute.');
-          if (d.do === 'ads')
-            return act(
-              'ads',
-              { brief: $('#brief').value },
-              'The AI is writing. This can take a few minutes. Please keep this window open.',
-              (r) => {
-                if (r.ok && /ready/.test(r.text)) {
-                  sel.a = 'ads';
-                  draw();
-                }
-              },
-            );
+          if (d.do === 'ads') {
+            brief = {
+              persona: $('#a-persona').value,
+              format: $('#a-format').value,
+              n: $('#a-n').value,
+              idea: $('#a-idea').value.trim(),
+              headline: $('#a-head').value.trim(),
+            };
+            if (brief.idea.length < 4) return note('Please describe the idea in a few words.', 0);
+            return act('ads', brief, 'The AI is writing. This can take a few minutes. Please keep this window open.', (r) => {
+              if (r.ok && /ready/.test(r.text)) {
+                sel.a = 'ads';
+                brief = {};
+                draw();
+              }
+            });
+          }
           if (d.do === 'winners')
             return act('winners', {}, 'The AI is writing. This can take a few minutes. Please keep this window open.');
           if (d.rm) {

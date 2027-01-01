@@ -1,7 +1,7 @@
 /**
- * BELLA&BONA GROWTH ENGINE: START SCREEN, version 7 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE: START SCREEN, version 8 (1 January 2027). Case study demo by Tarun Motwani.
  * One window on top of the engine. It answers three questions: What is happening? What is next? Which button?
- * It adds no new features: every button starts a function that already exists in the file "Code" (version 21).
+ * It adds no new features: every button starts a function that already exists in the file "Code" (version 23).
  * To remove it, delete this file. The engine and all data stay as they are.
  */
 function openScreen() {
@@ -194,11 +194,22 @@ function screenData() {
   read_(T.comp).forEach((r) => {
     if (r.City && cities.indexOf(r.City) < 0) cities.push(r.City);
   });
+  const persona = String(S.Persona || 'Office Manager'),
+    st = stage_(city);
   const d = {
     city: city,
     cityEn: ALSO[city] || city,
     cities: cities.map((c) => [c, ALSO[c] || c]),
-    persona: String(S.Persona || 'Office Manager'),
+    persona: persona,
+    stage: st
+      ? {
+          contacts: !samePersona_(st.contacts, persona),
+          messages: !samePersona_(st.messages, persona),
+          contactsFor: st.contacts,
+          backup: !samePersona_(st.contacts, persona) && hasBackup_(city, persona),
+          cost: topRows_(city).length,
+        }
+      : null,
     msgLang: messagesEnglish_() ? 'English' : 'German',
     adLang: adLanguage_(),
     quick: Number(S['Quick run']) || 15,
@@ -247,6 +258,32 @@ function screenNext_(d) {
       'Search companies in ' + d.cityEn,
       'There is no list for this city yet. The first run checks ' + d.quick + ' companies.',
       'Start here',
+    );
+  if (d.companies.length && d.stage && d.stage.contacts) {
+    if (d.stage.backup)
+      add(
+        3,
+        'Put the contacts for ' + d.persona + ' back',
+        'You had contacts and messages for this persona before. They are saved. This is free.',
+        'Put them back',
+      );
+    else
+      add(
+        3,
+        'Find the right contact for ' + d.persona,
+        'The contacts are still for ' +
+          d.stage.contactsFor +
+          '. This uses about ' +
+          d.stage.cost +
+          ' free searches. The old contacts and messages are saved.',
+        'Find contacts',
+      );
+  } else if (d.companies.length && d.stage && d.stage.messages)
+    add(
+      3,
+      'Write messages for the new contacts',
+      'The contacts are for ' + d.persona + ' now. The engine writes five messages for each company.',
+      'Write new messages',
     );
   d.leads
     .filter((l) => l.open && l.priority === 'High')
@@ -359,6 +396,8 @@ const SCREEN_ACTIONS = {
       const g = city.length > 2 ? geo_(city + ', Deutschland') : null;
       if (!g || !g.lat) return '"' + city + '" was not found in Germany. Please check the name. Nothing was changed.';
     }
+    if (read_(T.comp).some((r) => r.City === city && r.Contact))
+      personaChanged_(city, String(setting_('Persona', 'Office Manager')), a.persona);
     put('City', city);
     put('Persona', a.persona);
     put('Message language', a.msgLang === 'English' ? 'English' : 'German');
@@ -424,6 +463,18 @@ const SCREEN_ACTIONS = {
       ? 'Saved, but it cannot be approved yet. The text ' + bad.join(', ') + '.'
       : 'Saved. The text passed the check.';
   },
+  newContacts: () => {
+    newContacts();
+    return '';
+  },
+  oldContacts: () => {
+    oldContacts();
+    return '';
+  },
+  newMessages: () => {
+    newMessages();
+    return '';
+  },
   write: (a) => {
     if (a.company) make_([String(a.company)]);
     else writeMessages();
@@ -434,16 +485,47 @@ const SCREEN_ACTIONS = {
     return '';
   },
   ads: (a) => {
-    const brief = String(a.brief || '')
-      .slice(0, 300)
-      .trim();
-    if (brief.length < 8) return 'Please describe the ads in one sentence.';
+    const one = (v, list) => (list.indexOf(String(v)) >= 0 ? String(v) : ''),
+      persona = one(a.persona, ['Office manager', 'HR', 'Finance', 'Management', 'Facility manager', 'Procurement']),
+      format = one(a.format, ['Image', 'Carousel', 'Video']),
+      idea = String(a.idea || '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 200)
+        .trim(),
+      headline = String(a.headline || '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 70)
+        .trim(),
+      n = Math.max(1, Math.min(4, Number(a.n) || 2));
+    if (!persona) return 'Please choose for whom the ads are.';
+    if (idea.length < 4) return 'Please describe the idea in a few words.';
     START = Date.now();
-    const n = Math.min(4, Number((brief.match(/\d+/) || [2])[0]) || 2),
-      made = makeAds_(n, brief, brief, []),
-      ok = made.filter((r) => r.Check === 'Passed').length;
+    const brief =
+        n +
+        (n === 1 ? ' ad for ' : ' ads for ') +
+        persona +
+        '. Format: ' +
+        (format || 'free') +
+        '. Idea: ' +
+        idea +
+        '.' +
+        (headline ? ' Headline: ' + headline : ''),
+      made = makeAds_(n, brief, brief, [], { persona: persona, format: format, headline: headline }),
+      bad = made.filter((r) => r.Check !== 'Passed');
     return made.length
-      ? made.length + ' new ads are ready. ' + ok + ' passed the quality check.'
+      ? made.length +
+          (made.length === 1 ? ' new ad is ready. ' : ' new ads are ready. ') +
+          (made.length - bad.length) +
+          ' passed the quality check.' +
+          (bad.length
+            ? ' ' +
+              bad[0].ID +
+              ' was rejected: ' +
+              String(bad[0].Check)
+                .replace(/^Rejected: /, '')
+                .split(';')[0] +
+              '.'
+            : '')
       : 'The AI gave no usable answer. Please try again in a minute.';
   },
   remove: (a) => {

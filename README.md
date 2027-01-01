@@ -37,7 +37,7 @@ Five steps, from choosing a city to following up a lead. New users don't have to
 | **Find companies** | A city and a person to talk to | Searches public pages, reads the facts, gives points | A top 10 with reasons and sources | Serper.dev, Gemini, OpenStreetMap |
 | **Write messages** | The top 10 | Uses one real reason for each company | Five messages for each, as drafts | Fixed texts, Gemini |
 | **A person approves** | The drafts | Lets you approve only what you have opened | Messages that are ready to send | Start screen |
-| **Make ads** | One sentence | Writes ideas, keeps the best, rejects false claims | Images, carousels and videos | Gemini, Ad Studio |
+| **Make ads** | A brief: persona, format, idea, headline | Writes ideas, keeps the best, rejects false claims | Images, carousels and videos | Gemini, Ad Studio |
 | **Web page** | A click on an ad or on a link in a message | Calculates the cost and writes a proposal | A lead with score, task and follow-up | GitHub Pages, Apps Script |
 | **AI call** | A lead who agreed | Talks, answers doubts, offers a demo | Status, summary and next step | Vapi, Gemini |
 
@@ -60,8 +60,9 @@ Turns a city into a ranked list of companies.
 
 ### 2. Outreach engine
 
-- Writes five messages in 15 days for each of the top 10 companies: three emails and two for LinkedIn
+- Writes five messages in 15 days for each of the top 10 companies: three emails and two for LinkedIn. Each one starts with a real reason, and the cost example fits the size of the company
 - An AI voice agent runs a simulated qualification call. It says that it is an AI, answers objections and arranges a demo. A person confirms the date
+- **Another persona?** The engine finds new contacts and writes new messages. The old ones are saved and can be put back with one click
 - The result goes back to the sheet: status, summary and next step
 - **No outreach message leaves without a click from a person.** "Approve" works only after every message was opened
 
@@ -71,7 +72,7 @@ Turns a city into a ranked list of companies.
 
 ### 3. Creative engine
 
-One sentence is the brief. The AI writes more ideas than needed, the engine keeps the strongest ones, the quality check reads them, and the Ad Studio turns them into finished files in the browser.
+The brief has four parts: persona, format, idea and headline. The AI writes more ideas than needed, the engine keeps the strongest ones, the quality check reads them, and the Ad Studio turns them into finished files in the browser.
 
 ![Twelve of the 35 ads](images/ads.jpg)
 
