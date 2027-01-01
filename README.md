@@ -101,6 +101,15 @@ An office manager answers a few questions and gets the monthly cost and a finish
 
 **Try it** with a made-up company. It creates a real row in the demo sheet.
 
+## Change one thing, and the engine follows
+
+| You change | What happens | New search? |
+|---|---|---|
+| The city | New companies, messages and ads | Yes |
+| The persona | New contacts and messages. The old ones are saved and can come back | A few |
+| The minimum size or the distance | The list and the scores change at once | No |
+| The ad brief | New ads, checked for false claims | No |
+
 ## What runs automatically, and what doesn't
 
 | Automatic | Only with a person |

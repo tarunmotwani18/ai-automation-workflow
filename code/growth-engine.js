@@ -1,5 +1,5 @@
 /**
- * BELLA&BONA GROWTH ENGINE, version 26 (1 January 2027). Case study demo by Tarun Motwani.
+ * BELLA&BONA GROWTH ENGINE, version 27 (1 January 2027). Case study demo by Tarun Motwani.
  * One script for the whole engine. The window with the five steps is in a second script file called "Screen".
  *
  *   PART 1  Lead engine     finds, checks and scores companies in the city from "Settings"
@@ -1155,7 +1155,7 @@ function guide_(s) {
     'Why does the plan say €270 per lead?',
     'All costs for 30 days divided by the qualified leads in the middle case.',
     '€5,420 / 20 = about €270',
-    'Tab "Numbers"',
+    'Tab "Numbers": yellow cells can be changed',
   );
   add(
     'What does only a person do?',
@@ -1268,6 +1268,75 @@ function guide_(s) {
           .setFontColor('#00352A')
           .setFontWeight('bold');
     });
+  } catch (e) {
+    /* only the design */
+  }
+}
+
+/** Explains every row of the tab "Numbers". Only the last column changes, never a number or a formula.
+ * Two names appear twice, for letters and for ads: the second text belongs to the second row with this name. */
+const NUMBER_HELP = {
+  What: ['Where it comes from. YELLOW = you can change it. WHITE = real or calculated, please do not type there'],
+  'Companies already checked': ['Real number from our engine, for Nuremberg'],
+  'Of these, fit the ideal customer': ['Real number from our engine: 52 of 242 = 21%'],
+  'Companies to check in 30 days': ['Assumption. It needs more search words and a radius of about 35 km'],
+  'New companies that fit': ['Assumption. Our first 242 gave 21%, but the best names were checked first, so we plan less'],
+  'Fitting companies': [
+    'Calculated: companies that fit already + (companies to check - companies already checked) x share that fits',
+  ],
+  'Letters for each company': ['Our plan: one letter and one reminder'],
+  'Cost of a letter': ['Assumption: print, envelope and postage'],
+  'Companies that fill in the form': ['Assumption: 3 of 100 companies with a letter. Test in week 1'],
+  'Of these, become qualified': [
+    'Assumption: half of them. The company already fits, and the person is known',
+    'Assumption: 1 of 5. Many visitors come from companies that are too small. This number changes the result very much',
+  ],
+  'Qualified leads from letters': ['Calculated: fitting companies x forms x qualified'],
+  'Ad budget': [
+    'Our plan for four weeks: €540, €360, €1,560, €1,560. After day 14, only ideas below €60 per form get more money',
+  ],
+  'Share for Meta, the rest is LinkedIn': ['Our plan. Meta is cheaper per click, LinkedIn reaches the right job titles'],
+  'Price of a click on Meta': ['Source: searchlab.nl, average for Germany'],
+  'Price of a click on LinkedIn': ['Source: searchlab.nl, average for Germany'],
+  Clicks: ['Calculated: ad budget / price of a click, for Meta and LinkedIn separately'],
+  'Clicks that fill in the form': ['Assumption: 4 of 100 visitors. Test in week 1. This number changes the result very much'],
+  'Qualified leads from ads': ['Calculated: clicks x forms x qualified'],
+  'Minutes for each form: call and notes': ['Assumption'],
+  'Cost of one working hour': ['Assumption'],
+  'Calls to people who filled in the form': ['Calculated: all forms x minutes x cost of an hour'],
+  Letters: ['Calculated: fitting companies x letters x cost of a letter'],
+  'Tools and posters': ['Search data €50, AI €10, voice agent €20, posters €40'],
+  Total: ['Calculated: ads + calls + letters + tools and posters. My own working time is not included'],
+  'Qualified leads': ['Calculated: from letters + from ads. Goal: 20'],
+  'Cost of a qualified lead': [
+    'Calculated: total / qualified leads. To compare: a German guide for 2026 names €120 to €400 (zielgruppe.de)',
+  ],
+  'Ad budget needed for 20 leads': ['Calculated: the ad money that would bring 20 leads if this case comes true'],
+  'Meals a month of our example office': ['80 people x 25% x 13 office days'],
+  'Price of a dish': ['Lowest price in the case study'],
+  'Leads that become a customer': ['Assumption: in the middle case, 1 of 5 leads signs. We have no real number yet'],
+  'Cost of a new customer': ['Calculated: cost of a qualified lead / leads that become a customer'],
+  'Food value of this customer in one month': [
+    'Calculated: meals x price of a dish. This is sales, not profit. Company and employees together',
+  ],
+};
+function numberHelp_() {
+  const t = book_().getSheetByName('Numbers');
+  if (!t || t.getLastRow() < 2) return;
+  const v = t.getRange(1, 1, t.getLastRow(), 5).getValues(),
+    seen = {};
+  if (v[0][0] !== 'What') return;
+  v.forEach((r, i) => {
+    const k = String(r[0]),
+      l = NUMBER_HELP[k];
+    if (!l) return;
+    const n = seen[k] || 0;
+    seen[k] = n + 1;
+    const text = l[Math.min(n, l.length - 1)];
+    if (r[4] !== text) t.getRange(i + 1, 5, 1, 1).setValues([[text]]);
+  });
+  try {
+    t.getRange(1, 5, t.getLastRow(), 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
   } catch (e) {
     /* only the design */
   }
@@ -1412,6 +1481,7 @@ function polish_(s) {
     } catch (e) {
       log_('The drop-downs could not be set: ' + e);
     }
+    numberHelp_();
     guide_(s);
     tabs_();
   } catch (e) {
@@ -6141,7 +6211,7 @@ function setUpEverything() {
     if (h.indexOf(c) < 0) t.getRange(1, i + 1, 1, 1).setValues([[c]]);
   });
   design_();
-  console.log('Version 26 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
+  console.log('Version 27 is ready. Reload the sheet and choose Growth Engine > Open the start screen.');
 }
 
 /* The first 35 briefs: [German, English] */

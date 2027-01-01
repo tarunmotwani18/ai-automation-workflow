@@ -1,7 +1,7 @@
 /**
  * BELLA&BONA GROWTH ENGINE: START SCREEN, version 8 (1 January 2027). Case study demo by Tarun Motwani.
  * One window on top of the engine. It answers three questions: What is happening? What is next? Which button?
- * It adds no new features: every button starts a function that already exists in the file "Code" (version 26).
+ * It adds no new features: every button starts a function that already exists in the file "Code" (version 27).
  * To remove it, delete this file. The engine and all data stay as they are.
  */
 function openScreen() {
